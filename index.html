@@ -1,1062 +1,341 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IceBrick — Design Day</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IceBrick 8760 design day animator</title>
+<meta name="claude:search" content="Animated introduction to IceBrick cold storage for data centers. It plays one hot day in three steps for a single Silicon Valley case study: without IceBrick, with IceBrick, and with the freed power used for more computers. Light simulator-style page with a case study cover, a power chart, an ice level gauge and play controls.">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#0A0F1C;--bg2:#111827;--card:#151D2E;--teal:#14B8A6;--cyan:#06B6D4;--blue:#3B82F6;--purple:#00B1D6;--gold:#FBBF24;--red:#EF4444;--orange:#F97316;--green:#22C55E;--white:#F1F5F9;--gray:#64748B;--grayL:#94A3B8;--f:'Outfit',system-ui,sans-serif;--m:'JetBrains Mono','SF Mono',Consolas,monospace}
-html,body{height:100%;overflow:hidden}
-body{background:var(--bg);color:var(--white);font-family:var(--f);display:flex;justify-content:center;align-items:center;padding:8px}
-.root{width:100%;height:100%;max-width:1600px;display:flex;flex-direction:column;gap:6px}
-
-/* Top bar */
-.top{display:flex;align-items:center;justify-content:space-between;flex-shrink:0;padding:0 4px}
-.top-left{display:flex;align-items:center;gap:10px}
-.step-badge{padding:5px 14px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
-.step-badge.sb1{background:linear-gradient(135deg,#1E293B,#334155);color:var(--grayL);border:1px solid rgba(255,255,255,0.1)}
-.step-badge.sb2{background:linear-gradient(135deg,var(--teal),var(--cyan));color:var(--bg)}
-.top h1{font-size:18px;font-weight:800}
-.top-stats{display:flex;gap:10px}
-.ts{background:var(--card);border-radius:12px;padding:12px 18px;border:1px solid rgba(255,255,255,0.05);text-align:center;min-width:110px}
-.ts.ts-temp,.ts.ts-pue{border:1px solid rgba(251,191,36,0.35);background:linear-gradient(180deg,rgba(251,191,36,0.06),var(--card))}
-.ts .tl{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--gray);font-weight:600;margin-bottom:3px}
-.ts.ts-temp .tl,.ts.ts-pue .tl{color:var(--gold)}
-.ts .tv{font-family:var(--m);font-size:32px;font-weight:700}
-.ts .tsx{font-size:10px;color:var(--gray);margin-top:2px}
-.connector{display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:var(--gold);opacity:0.85;padding:0 2px;align-self:stretch}
-
-/* Main area */
-.main{flex:1;display:flex;gap:10px;min-height:0}
-
-/* Left panel */
-.left{width:300px;flex-shrink:0;display:flex;flex-direction:column;gap:8px;min-height:0}
-.phase-card{background:var(--card);border-radius:14px;padding:16px;border:1px solid rgba(255,255,255,0.05);flex-shrink:0}
-.phase-card .pc-step{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--gray);font-weight:700;margin-bottom:4px}
-.phase-card .pc-title{font-size:16px;font-weight:800;margin-bottom:6px;line-height:1.2}
-.phase-card .pc-desc{font-size:12px;color:var(--grayL);line-height:1.5}
-
-/* Insight card (changes with animation) */
-.insight{background:var(--card);border-radius:14px;padding:14px;border:1px solid rgba(255,255,255,0.05);flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto;transition:border-color 0.4s}
-.insight.glow-r{border-color:rgba(239,68,68,0.3)}
-.insight.glow-t{border-color:rgba(20,184,166,0.3)}
-.insight .in-time{font-family:var(--m);font-size:24px;font-weight:700;margin-bottom:2px}
-.insight .in-headline{font-size:14px;font-weight:700;margin-bottom:8px;line-height:1.3}
-.insight .in-body{font-size:11px;color:var(--grayL);line-height:1.6;flex:1}
-.insight .in-body strong{color:var(--white);font-weight:600}
-.insight .in-body .r{color:var(--red)}.insight .in-body .t{color:var(--teal)}.insight .in-body .g{color:var(--gold)}.insight .in-body .mm{font-family:var(--m);font-size:11px}
-
-/* Metric pills in insight */
-.metric-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
-.metric{background:rgba(0,0,0,0.25);border-radius:8px;padding:6px 8px;border-left:3px solid}
-.metric .m-label{font-size:8px;text-transform:uppercase;letter-spacing:0.8px;color:var(--gray);font-weight:600}
-.metric .m-val{font-family:var(--m);font-size:15px;font-weight:700;margin-top:1px}
-
-/* Right: charts */
-.right{flex:1;display:flex;flex-direction:column;gap:6px;min-height:0}
-.chart-box{background:var(--card);border-radius:12px;padding:10px 12px 6px;border:1px solid rgba(255,255,255,0.05);position:relative;display:flex;flex-direction:column}
-.chart-power{flex:1;min-height:0}
-.chart-title{font-size:18px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:10px}
-.chart-title span{font-size:14px;font-weight:500;color:var(--grayL)}
-canvas{display:block;width:100%;height:100%;border-radius:6px}
-.legend{display:flex;gap:22px;justify-content:center;margin-top:10px;flex-wrap:wrap;padding:8px 0}
-.legend span{font-size:15px;color:var(--white);display:flex;align-items:center;gap:8px;font-weight:600}
-.legend .dot{width:14px;height:14px;border-radius:50%}
-.legend .dot-stripe{width:14px;height:14px;border-radius:50%;background:repeating-linear-gradient(45deg,var(--teal),var(--teal) 2px,rgba(20,184,166,0.3) 2px,rgba(20,184,166,0.3) 4px)}
-
-/* Concise chart callouts — positioned right side */
-.ccall{position:absolute;right:14px;z-index:20;background:rgba(10,15,28,0.94);border-radius:12px;padding:14px 16px;width:260px;border:2px solid;opacity:0;pointer-events:none;transition:opacity 0.3s,transform 0.3s;transform:translateX(8px);backdrop-filter:blur(6px);box-shadow:0 8px 24px rgba(0,0,0,0.4)}
-.ccall.show{opacity:1;pointer-events:auto;transform:translateX(0)}
-.cc-head{font-size:15px;font-weight:800;margin-bottom:8px;letter-spacing:0.3px}
-.cc-msg{font-size:13px;color:var(--white);line-height:1.45;font-weight:500;margin-bottom:10px}
-.cc-info{display:block;width:100%;height:auto}
-.cc-info svg{display:block;width:100%;height:auto;border-radius:6px}
-
-/* Play overlay */
-.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,15,28,0.75);z-index:50;cursor:pointer;border-radius:12px;transition:opacity 0.4s}
-.overlay.hidden{opacity:0;pointer-events:none}
-.ov-btn{width:90px;height:90px;border-radius:50%;border:3px solid var(--teal);background:rgba(20,184,166,0.12);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:36px;transition:all 0.3s;backdrop-filter:blur(6px)}
-.ov-btn:hover{background:var(--teal);color:var(--bg);transform:scale(1.05)}
-.ov-text{margin-top:14px;font-size:16px;font-weight:700;color:var(--white)}
-.ov-sub{margin-top:4px;font-size:12px;color:var(--grayL)}
-
-/* Bottom bar */
-.bottom{display:flex;align-items:center;gap:10px;flex-shrink:0;padding:2px 4px}
-.big-btn{padding:10px 28px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;border:none;transition:all 0.25s;letter-spacing:0.5px;display:flex;align-items:center;gap:8px;flex-shrink:0}
-.big-btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
-.btn-play{background:var(--teal);color:var(--bg)}
-.btn-next{background:linear-gradient(135deg,var(--teal),var(--cyan));color:var(--bg)}
-.btn-restart{background:var(--card);color:var(--grayL);border:1px solid rgba(255,255,255,0.1)}
-
-.tl-wrap{flex:1;min-width:0}
-.tl-bg{width:100%;height:5px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;cursor:pointer}
-.tl-fill{height:100%;border-radius:3px;transition:width 0.08s linear;background:linear-gradient(90deg,var(--blue),var(--orange),var(--red));background-size:400%}
-.tl-fill.sol{background:linear-gradient(90deg,var(--purple),var(--teal),var(--cyan));background-size:400%}
-.tl-hr{display:flex;justify-content:space-between;margin-top:2px}
-.tl-hr span{font-size:7px;color:var(--gray);font-family:var(--m)}
-.sp{display:flex;gap:3px;flex-shrink:0}
-.sp button{padding:3px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.08);background:transparent;color:var(--gray);font-size:10px;font-family:var(--m);cursor:pointer;transition:all 0.2s}
-.sp button.on{background:rgba(20,184,166,0.15);border-color:var(--teal);color:var(--teal)}
-
-/* Centered Continue overlay (pause points) */
-.pause-overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200;pointer-events:none;opacity:0;transition:opacity 0.35s}
-.pause-overlay.visible{opacity:1;pointer-events:auto}
-.pause-backdrop{position:absolute;inset:0;background:transparent}
-.pause-bubble{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;animation:pausePop 0.35s cubic-bezier(0.34,1.56,0.64,1) both}
-@keyframes pausePop{from{transform:scale(0.7);opacity:0}to{transform:scale(1);opacity:1}}
-.pause-btn{width:55px;height:55px;border-radius:50%;border:2px solid var(--teal);background:rgba(20,184,166,0.14);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;transition:all 0.25s;box-shadow:0 0 20px rgba(20,184,166,0.35)}
-.pause-btn:hover{background:var(--teal);color:var(--bg);transform:scale(1.08);box-shadow:0 0 36px rgba(20,184,166,0.6)}
-.pause-label{font-size:13px;font-weight:800;color:var(--white);letter-spacing:0.5px;text-shadow:0 2px 12px rgba(0,0,0,0.8)}
-.pause-sub{font-size:10px;color:var(--grayL);margin-top:-4px}
-
-/* End-of-day-1 transition overlay */
-.transition-overlay{position:absolute;top:44px;left:92px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;z-index:200;pointer-events:none;opacity:0;transition:opacity 0.4s;transform-origin:top left;transform:scale(0.7)}
-.transition-overlay.visible{opacity:1;pointer-events:auto}
-.tr-bubble{display:flex;flex-direction:column;align-items:flex-start;gap:11px;animation:trPop 0.4s cubic-bezier(0.34,1.56,0.64,1) both}
-@keyframes trPop{from{transform:scale(0.75) translateY(10px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
-.tr-message{font-size:17px;font-weight:700;color:var(--white);text-align:left;max-width:280px;line-height:1.5;text-shadow:0 2px 16px rgba(0,0,0,0.9);background:rgba(10,15,28,0.72);border-radius:10px;padding:8px 12px;backdrop-filter:blur(4px)}
-.tr-message em{color:var(--teal);font-style:normal}
-.tr-btn{display:flex;align-items:center;gap:10px;padding:12px 24px;border-radius:30px;border:2px solid var(--teal);background:rgba(20,184,166,0.12);color:var(--teal);font-size:14px;font-weight:800;cursor:pointer;transition:all 0.25s;letter-spacing:0.4px;box-shadow:0 0 24px rgba(20,184,166,0.25)}
-.tr-btn:hover{background:var(--teal);color:var(--bg);box-shadow:0 0 40px rgba(20,184,166,0.5);transform:scale(1.04)}
-.tr-btn .tr-icon{font-size:18px}
-
-/* IceBrick capacity indicator — inline in top stats row */
-.ts.ts-ib{border:1.5px solid rgba(20,184,166,0.55);background:linear-gradient(180deg,rgba(20,184,166,0.10),var(--card));min-width:160px;display:none;align-items:center;gap:10px;text-align:left;padding:10px 16px}
-.ts.ts-ib.show{display:flex}
-.ts.ts-ib .ib-icon{font-size:20px;line-height:1;flex-shrink:0}
-.ts.ts-ib .ib-text{display:flex;flex-direction:column;gap:1px}
-.ts.ts-ib .tl{color:rgba(20,184,166,0.85);margin-bottom:2px}
-.ts.ts-ib .tv{font-size:22px;color:#14B8A6;white-space:nowrap}
-.ts.ts-ib .ib-pct{font-size:13px;color:rgba(251,191,36,0.9);font-weight:700;margin-left:3px}
-
-/* ── Config / Opening page ── */
-#configPage{position:fixed;inset:0;z-index:500;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;transition:opacity 0.5s}
-#configPage.hidden{opacity:0;pointer-events:none}
-.cfg-card{background:var(--card);border-radius:20px;padding:40px 48px;border:1px solid rgba(255,255,255,0.08);max-width:540px;width:100%;box-shadow:0 24px 64px rgba(0,0,0,0.5)}
-.cfg-logo{font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--teal);margin-bottom:8px}
-.cfg-title{font-size:26px;font-weight:800;margin-bottom:4px}
-.cfg-sub{font-size:13px;color:var(--grayL);margin-bottom:32px;line-height:1.5}
-.cfg-label{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;font-weight:700;color:var(--grayL);margin-bottom:6px}
-.cfg-val{font-family:var(--m);font-size:28px;font-weight:700;color:var(--teal);margin-bottom:10px}
-.cfg-val span{font-size:14px;color:var(--gray);font-weight:400;font-family:var(--f);margin-left:4px}
-.cfg-slider{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,0.08);outline:none;cursor:pointer;margin-bottom:4px}
-.cfg-slider::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--teal);cursor:pointer;box-shadow:0 0 0 3px rgba(20,184,166,0.25)}
-.cfg-slider::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--teal);cursor:pointer;border:none}
-.cfg-range-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--gray);font-family:var(--m);margin-bottom:24px}
-.cfg-derived{background:rgba(20,184,166,0.06);border:1px solid rgba(20,184,166,0.2);border-radius:10px;padding:12px 16px;margin-bottom:28px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.cfg-derived-item .cd-label{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--gray);font-weight:600;margin-bottom:2px}
-.cfg-derived-item .cd-val{font-family:var(--m);font-size:15px;font-weight:700;color:var(--white)}
-.cfg-run{width:100%;padding:14px;border-radius:12px;background:linear-gradient(135deg,var(--teal),var(--cyan));color:var(--bg);font-size:15px;font-weight:800;border:none;cursor:pointer;letter-spacing:0.5px;transition:all 0.25s}
-.cfg-run:hover{filter:brightness(1.1);transform:translateY(-1px)}
-.cfg-divider{height:1px;background:rgba(255,255,255,0.07);margin:24px 0}
+:root,:root[data-theme="light"]{color-scheme:light;
+ --bg:#f4f7f9;--panel:#fff;--panel2:#eef2f5;--line:#dbe3ea;--text:#15232f;--muted:#566876;
+ --water:#0d9488;--water-dim:#d2efeb;--red:#d64545;--amb:#b9760f;--amb-l:#e6982b;
+ --it:#c3ced7;--sup:#93a3b0;--cool:#d64545;--mk:#3b66c9;--ice:#38bdf8;--new:#e6ebef;--ink-new:#15232f;--org:rgba(249,115,22,.5);--liq:#7c5cd6;--gain:#ec4899;--gain-t:#be185d;--ice-t:#0369a1;--ink-it:#15232f;--night:#e9eef6}
+:root[data-theme="dark"]{color-scheme:dark;
+ --bg:#0d1217;--panel:#151d25;--panel2:#1b2630;--line:#293744;--text:#e8eef4;--muted:#9fb0be;
+ --water:#2dd4bf;--water-dim:#155e57;--red:#ff6b57;--amb:#f5a623;--amb-l:#f5a623;
+ --it:#465868;--sup:#6b7f90;--cool:#d95050;--mk:#4f7be0;--ice:#38bdf8;--new:#b4c1cc;--ink-new:#15232f;--org:rgba(249,115,22,.5);--liq:#7c5cd6;--gain:#f472b6;--gain-t:#f9a8d4;--ice-t:#7dd3fc;--ink-it:#e8eef4;--night:#111a26}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2{font-family:'Space Grotesk',system-ui,sans-serif;letter-spacing:-.015em;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 22px 14px;min-height:100vh;display:flex;flex-direction:column}
+.mono{font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:10px 20px;min-height:44px;font-weight:600}
+.btn.pri{background:#0b7f75;border-color:#0b7f75;color:#fff}
+.btn:hover{border-color:var(--water)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.lock{display:flex;align-items:baseline;gap:5px}
+.lock img{height:34px;mix-blend-mode:multiply}
+:root[data-theme="dark"] .lock img{filter:invert(1);mix-blend-mode:screen}
+.lock b{font:700 39px/1 'Space Grotesk',system-ui,sans-serif;letter-spacing:-.02em;position:relative;top:-1px}
+.lock span{font-size:13px;color:var(--muted);margin-left:8px}
+.ctl{display:flex;gap:8px}
+.ctl button{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:8px;min-height:40px;padding:0 13px;font-size:13px}
 </style>
 </head>
 <body>
-<div id="configPage">
-  <div class="cfg-card">
-    <div class="cfg-logo">⚡ IceBrick — Design Day Simulator</div>
-    <div class="cfg-title">Configure Your Data Center</div>
-    <div class="cfg-sub">Set your facility parameters. The simulation will calculate all power allocations, PUE curves, and IceBrick sizing accordingly.</div>
+<div class="wrap">
+<header>
+  <div class="lock"><img alt="IceBrick" src="data:image/png;base64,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"><b>8760</b><span id="ver">Design day animator V3.17</span></div>
+  <div class="ctl"><button id="unit" aria-label="Switch temperature unit">Show °C</button><button id="theme">Dark</button></div>
+</header>
 
-    <div class="cfg-label">IT Nameplate Power Capacity</div>
-    <div class="cfg-val" id="cfgItVal">20 <span>MW</span></div>
-    <input type="range" class="cfg-slider" id="cfgIt" min="20" max="100" step="1" value="20">
-    <div class="cfg-range-labels"><span>20 MW</span><span>100 MW</span></div>
-
-    <div class="cfg-label">Peak PUE at Design Day</div>
-    <div class="cfg-val" id="cfgPueVal">1.60 <span>at peak</span></div>
-    <input type="range" class="cfg-slider" id="cfgPue" min="1.20" max="2.20" step="0.01" value="1.60">
-    <div class="cfg-range-labels"><span>1.20 (excellent)</span><span>2.20 (poor)</span></div>
-
-    <div class="cfg-divider"></div>
-
-    <div class="cfg-label" style="margin-bottom:10px">Derived Parameters</div>
-    <div class="cfg-derived">
-      <div class="cfg-derived-item"><div class="cd-label">Grid Operational Limit</div><div class="cd-val" id="cfgGL">— MW</div></div>
-      <div class="cfg-derived-item"><div class="cd-label">IceBrick Unlock</div><div class="cd-val" id="cfgUnlock">— MW</div></div>
-      <div class="cfg-derived-item"><div class="cd-label">Peak Cooling Load (no IB)</div><div class="cd-val" id="cfgCoolPeak">— MW</div></div>
-      <div class="cfg-derived-item"><div class="cd-label">Night Cooling Load</div><div class="cd-val" id="cfgCoolNight">— MW</div></div>
+<style>
+#cover{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px}
+#cover h1{font-size:clamp(28px,4vw,42px);line-height:1.08;color:var(--red);margin:0}
+#cover .lead{font-size:18px;margin:0;max-width:820px}
+#cover .card{padding:24px 28px}
+#cover h2{font-size:20px;margin:0 0 4px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.facts b{display:block;font:700 21px/1.2 'Space Grotesk',system-ui,sans-serif;margin-bottom:3px}
+.facts span{color:var(--muted);font-size:14px;display:block;line-height:1.45}
+.facts .hy{color:var(--text);font-weight:600}.facts em{font-style:normal;font-weight:700;color:var(--red)}
+.go{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.go .btn{font-size:17px;padding:13px 30px}.go span{color:var(--muted)}
+@media(max-width:820px){.facts{grid-template-columns:1fr 1fr}}
+</style>
+<section id="cover">
+  <h1>We transform cooling into compute power</h1>
+  <p class="lead">IceBrick is a cold battery. It makes ice at night, when cooling is easy, and uses that ice to help cool a data center through the hottest hours of the day.</p>
+  <div class="card">
+    <h2>This animator runs one specific case study</h2>
+    <div>Every number you will see comes from one run of the IceBrick 8760 simulator, named after the 8,760 hours in a year.</div>
+    <div class="facts">
+      <div><b>Silicon Valley</b><span>The data center’s location, in San Jose, California</span></div>
+      <div><b>100 MW</b><span class="hy">Hybrid liquid / air cooled data hall</span><span><em>70%</em> liquid cooled, <em>30%</em> air cooled. The computers use this power day and night</span></div>
+      <div><b>September 6, 2022</b><span>The design day: the hottest day in the 20 years of weather used by this run</span></div>
+      <div><b>One night of ice</b><span>41,765 ton-hours of stored cooling, made overnight</span></div>
     </div>
-
-    <button class="cfg-run" id="cfgRunBtn">▶ Run Design Day Simulation</button>
   </div>
+  <div class="go"><button class="btn pri" id="start">Go to the animation</button><span>Three short steps, under one minute in total</span></div>
+</section>
+
+<style>
+#stage{flex:1;display:grid;grid-template-columns:310px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:14px}
+.side{padding:16px 20px;display:flex;flex-direction:column;gap:10px}
+.steps{display:flex;gap:7px}
+.steps button{flex:1;height:26px;padding:0;border:0;background:none}
+.steps button::before{content:"";display:block;height:5px;border-radius:3px;background:var(--line)}
+.steps button.on::before{background:var(--water)}
+.side h1{font-size:23px;line-height:1.15;margin:0}
+.say{min-height:150px}.say b{display:block;font-size:17px;margin-bottom:4px}.say p{margin:0;font-size:16px}
+.say.hot b{color:var(--red)}.say.cold b{color:var(--water)}
+.nums{display:grid;gap:0;margin-top:auto}
+.nums div{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding:6px 0}
+.nums span{color:var(--muted);font-size:14px}.nums b{font-size:19px;font-variant-numeric:tabular-nums}
+.gauge{display:grid;grid-template-columns:88px 1fr;gap:14px;align-items:center}
+.bricks{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:5px;border:2px solid var(--muted);border-radius:7px}
+.bricks i{height:11px;border-radius:2px;background:var(--panel2);position:relative;overflow:hidden}
+.bricks i::after{content:"";position:absolute;inset:0;background:var(--ice);transform-origin:left;transform:scaleX(var(--f,0))}
+.gauge b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.gauge span{font-size:14px;color:var(--muted);line-height:1.35;display:block}
+.main{padding:16px 18px 12px;display:flex;flex-direction:column;position:relative}
+#flash{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:2;padding:16px 30px;border-radius:14px;font:700 clamp(21px,2.7vw,32px)/1.15 'Space Grotesk',system-ui,sans-serif;text-align:center;white-space:nowrap;pointer-events:none;border:3px solid var(--panel);box-shadow:0 10px 34px rgba(10,25,40,.35);visibility:hidden;opacity:0}
+#flash small{display:block;font:600 15px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin-top:4px}
+#flash.chg{background:#3b66c9;color:#fff}#flash.dis{background:#38bdf8;color:#0b1f2e}
+#flash.on{visibility:visible;opacity:1;animation:blink .93s ease-in-out 1.5 forwards}
+.gauge.on .bricks{animation:ring .93s ease-in-out 1.5 forwards}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes ring{0%,100%{border-color:var(--ice);box-shadow:0 0 0 5px var(--ice)}}
+@media(max-width:560px){#flash{padding:12px 16px}}
+@media(prefers-reduced-motion:reduce){#flash.on,.gauge.on .bricks{animation:none}}
+.read{display:flex;gap:26px;align-items:baseline;flex-wrap:wrap}
+.read h2{font-size:18px;margin:0;margin-right:auto}
+#ct small{display:block;font:400 14px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;letter-spacing:0;color:var(--muted)}#dv{font-style:normal;font-variant-numeric:tabular-nums}
+.read span{color:var(--muted);font-size:14px}.read b{font-size:22px;margin-left:6px;color:var(--text);font-variant-numeric:tabular-nums;display:inline-block;min-width:3.3em}
+#tmpv{color:var(--amb);min-width:4em}
+#svg{display:block;width:100%;flex:1;height:420px;min-height:340px;margin-top:6px}
+#svg text{font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--muted)}
+#svg .lb{font-weight:700;font-size:15px}
+#svg .lq{font-size:13px}
+#pk{opacity:0;transition:opacity .35s;pointer-events:none}#pk.on{opacity:1}
+#pk rect{fill:var(--panel);stroke:var(--red);stroke-width:2}
+#svg #pk .h{font-size:13px;font-weight:600;fill:var(--text)}#svg #pk .m{font-size:24px;font-weight:700;fill:var(--red)}#svg #pk .a{font-size:15px;font-weight:700;fill:var(--amb)}#svg #pk .w{font-size:13px;fill:var(--muted)}#svg #pk .k{font-size:14px;font-weight:700;fill:var(--text)}
+#pk .ar path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#pk.on .ar{animation:nudge 1.1s ease-in-out infinite}
+@keyframes nudge{50%{transform:translate(var(--dx),var(--dy))}}
+@media(prefers-reduced-motion:reduce){#pk,#pk.on .ar{animation:none;transition:none}}
+.keys{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px;margin:6px 0 0;min-height:24px}
+.keys span{display:flex;align-items:center;gap:7px}.keys i{width:13px;height:13px;border-radius:3px;background:var(--c)}
+.keys i.h{background:repeating-linear-gradient(135deg,var(--ice) 0 3px,var(--panel) 3px 5px);border:1px solid var(--ice)}
+.keys i.n{background:repeating-linear-gradient(135deg,var(--org) 0 2px,transparent 2px 5px) var(--new)}
+.keys i.g{background:repeating-linear-gradient(135deg,var(--gain) 0 3px,var(--panel) 3px 5px);border-color:var(--gain)}
+.bar{grid-column:1/-1;display:flex;gap:14px;align-items:center}
+.bar .pri{min-width:210px}
+#seek{flex:1;accent-color:#0d9488;height:44px;min-width:80px}
+.spd{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.spd button{border:0;background:var(--panel2);color:var(--muted);min-height:44px;padding:0 13px;font-size:14px}
+.spd button.on{background:var(--water-dim);color:var(--text);font-weight:700}
+@media(max-width:900px){#stage{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.say{min-height:0}.main{order:-1}.bar{flex-wrap:wrap}.bar .pri{flex:1}#seek{flex-basis:100%;order:3}#svg{height:360px;flex:none}}
+@media(max-width:560px){.wrap{padding:12px}.lock img{height:22px}.lock b{font-size:26px}.lock span{display:none}.facts{grid-template-columns:1fr}.facts{gap:12px}#cover .card{padding:18px}.read{gap:4px 16px}.read h2{width:100%}}
+</style>
+<section id="stage" hidden>
+  <div class="card side">
+    <div class="steps" id="steps"></div>
+    <h1 id="title"></h1>
+    <div class="say" id="say" aria-live="polite"><b id="sayh"></b><p id="sayp"></p></div>
+    <div class="nums">
+      <div><span>Whole site uses</span><b id="n1"></b></div>
+      <div><span id="n2l">Chillers use</span><b id="n2"></b></div>
+      <div><span>Room under the limit</span><b id="n3"></b></div>
+    </div>
+    <div class="gauge" id="gauge"><div class="bricks" id="bricks"></div><div><b id="gv"></b><span id="gs"></span></div></div>
+  </div>
+  <div class="card main">
+    <div class="read"><h2 id="ct">Power used by the data center<small>Design day: September 6, 2022</small></h2><span><i id="dv"></i><b id="tv"></b></span><span>Outside<b id="tmpv"></b></span></div>
+    <svg id="svg" role="img" aria-label="Power used by the data center through the design day, in megawatts, against its power limit"></svg>
+    <div id="flash" role="status"></div>
+    <div class="keys" id="keys"></div>
+  </div>
+  <div class="bar">
+    <button class="btn pri" id="play">Play</button>
+    <input type="range" id="seek" min="0" max="28" step="0.05" value="0" aria-label="Time of day">
+    <div class="spd" id="spd" aria-label="Speed"><button data-s="0.5">Slow</button><button data-s="1.3" class="on">Normal</button><button data-s="2">Fast</button></div>
+  </div>
+</section>
+
+<style>
+#end{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px}
+#end h1{font-size:clamp(27px,3.8vw,40px);line-height:1.1;margin:0;max-width:900px}
+.two{padding:24px 28px;display:grid;gap:16px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
+.row>span{font-weight:600}
+.tr{display:flex;height:58px;border-radius:8px;overflow:hidden;font-weight:700;color:#fff}
+.tr div{display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.tr .a{background:var(--it);color:var(--ink-it)}.tr .b{background:repeating-linear-gradient(135deg,var(--org) 0 3px,transparent 3px 11px) var(--new);color:var(--ink-new)}.tr .b span{background:var(--new);border-radius:5px;padding:1px 5px}@media(max-width:560px){.tr .b span{display:none}}.tr>:last-child{border-radius:0 8px 8px 0}.tr .c{background:var(--panel2);color:var(--muted);font-weight:500}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.res .card{padding:18px 22px}.res b{display:block;font:700 30px/1.15 'Space Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.res span{color:var(--muted)}
+details{color:var(--muted);font-size:14px}summary{cursor:pointer;min-height:32px;color:var(--text)}details p{margin:4px 0 8px;max-width:940px}
+footer{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:12px}
+footer p{margin:0;font-size:13px;color:var(--muted);text-align:center;overflow-wrap:anywhere}
+footer img{height:30px;display:block}:root[data-theme="dark"] footer span{background:#fff;padding:5px 12px;border-radius:8px}
+@media(max-width:720px){.res,.row{grid-template-columns:1fr}.row{gap:6px}.two{padding:18px}}
+</style>
+<section id="end" hidden>
+  <h1>The same power limit now carries 109.53 MW of computers, up from 100</h1>
+  <div class="card two">
+    <div class="row"><span>Without IceBrick</span><div class="tr"><div class="a" style="width:91.3%">IT Nameplate - 100 MW</div></div></div>
+    <div class="row"><span>With IceBrick</span><div class="tr"><div class="b" style="width:8.7%"><span>+9.53</span></div><div class="a" style="width:91.3%">IT Nameplate - 100 MW</div></div></div>
+  </div>
+  <div class="res">
+    <div class="card"><b>11.77 MW</b><span>taken off the hottest hour of the design day, September 6, 2022, by using ice made the night before</span></div>
+    <div class="card"><b>+9.53 MW</b><span>of unlocked IT (new computers), after setting aside 2.24 MW for their cooling and auxiliary power</span></div>
+    <div class="card"><b>135.25 MW</b><span>the site’s power limit, the same before and after</span></div>
+  </div>
+  <div class="go"><button class="btn pri" id="again">Watch again</button><button class="btn" id="back">Back to the case study</button></div>
+  <details><summary>How this was calculated</summary><p>Hourly values come from the IceBrick 8760 simulator engine, build V3.32, for the run named at the bottom of the page, with one change: the ice is split between the two halls. Each hour the split is the one with the lowest total chiller power, with both halls’ chillers kept at 40% load or more, the range the chiller data sheet covers. The limit is the site’s highest power use on the design day, September 6, 2022, without IceBrick. New computers are the 11.77 MW of freed power divided by 1.235, the site’s total power per unit of computing power at that hour. In step 3 every load is scaled by the same 9.53%. The store size shown is for the original 100 MW site.</p><p>At the 15:00 peak the ice carries 4,436 of the air hall’s 8,530 tons and 6,620 of the liquid hall’s 19,903. The chillers left running improve from 1.31 to 1.09 kW/ton in the air hall and from 0.57 to 0.45 in the liquid hall, because they run at lower load and because the ice cools last, so they can make slightly warmer water. “Efficiency gain” is the power saved on the tons the chillers still carry: 2.4 MW at the peak. The box leaves out 0.2 MW for the ice pump, which “Chillers + ice system” includes. Ice making is drawn with a soft start and stop. The ice gauge counts an 8% storage loss. Outside temperatures are hourly ERA5 weather model data for San Jose, not thermometer readings. The result is a screening estimate, not a guarantee.</p></details>
+</section>
+<footer><span><img alt="Nostromo" src="data:image/png;base64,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"></span><p>For internal reference: <span class="mono" style="background:none;padding:0;user-select:all">IB8760-322-SVL-IT100.0-HC100-C1-HYB-RS45.0-SLA45.0-AP4.0-FWS41.0-HI41.0-OH10-HD0.0-N20-MU1-AW-HY70A15.5PL-DDI</span>, ice split between both halls</p></footer>
 </div>
-
-<div class="root">
-  <!-- Top bar -->
-  <div class="top">
-    <div class="top-left">
-      <div class="step-badge sb1" id="badge">DESIGN DAY · STEP 1 OF 2</div>
-      <h1 id="topTitle">Design Day Without IceBrick — <span style="color:var(--grayL)">The Constraint</span></h1>
-    </div>
-    <div class="top-stats">
-      <div class="ts"><div class="tl">Time</div><div class="tv" id="stTime" style="color:var(--blue)">00:00</div></div>
-      <div class="ts ts-temp"><div class="tl">Outside Temp</div><div class="tv" id="stTemp" style="color:var(--gold)">72°F</div></div>
-      <div class="connector" title="PUE responds to outside temperature">→</div>
-      <div class="ts ts-pue"><div class="tl">Realtime PUE</div><div class="tv" id="stPUE" style="color:var(--gold)">1.37</div><div class="tsx" id="stPUES">tracks temp</div></div>
-      <div class="ts ts-ib" id="ibIndicator">
-        <div class="ib-icon">❄</div>
-        <div class="ib-text">
-          <div class="tl">Unlocked IT Stranded Capacity</div>
-          <div class="tv" id="ibUnlockVal">+2.1 MW<span class="ib-pct" id="ibUnlockPct">(10.5%)</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Main -->
-  <div class="main">
-    <!-- Left panel -->
-    <div class="left">
-      <div class="phase-card" id="phaseCard">
-        <div class="pc-step" id="pcStep">Step 1 of 2</div>
-        <div class="pc-title" id="pcTitle">The Design Day Problem</div>
-        <div class="pc-desc" id="pcDesc">Your data center has an operational limit, but on the hottest day, cooling demand pushes total power right up to the ceiling. Configure parameters above and run the simulation.</div>
-      </div>
-      <div class="insight" id="insight">
-        <div class="in-time" id="inTime" style="color:var(--blue)">00:00</div>
-        <div class="in-headline" id="inHead">Midnight — Steady State</div>
-        <div class="in-body" id="inBody">
-          Press the play button on the chart to watch the design day unfold. You'll see how rising temperatures push cooling demand up, stealing power from compute.
-        </div>
-      </div>
-    </div>
-
-    <!-- Right: charts -->
-    <div class="right">
-      <div class="chart-box chart-power" id="powerBox">
-        <div class="chart-title">⚡ Design Day Power Allocation <span id="chartSub">— without IceBrick</span></div>
-        <canvas id="powerChart"></canvas>
-        <div class="legend" id="chartLegend"></div>
-
-        <!-- Concise callouts on the chart -->
-        <div class="ccall" id="cc1" style="border-color:#F57C00">
-          <div class="cc-head" id="cc1h" style="color:#F57C00">☀ Heat Climbing</div>
-          <div class="cc-msg" id="cc1msg">Hotter air outside means the chiller plant must work harder for the same cooling.</div>
-          <div class="cc-info" id="cc1i"></div>
-        </div>
-        <div class="ccall" id="cc2" style="border-color:#E53935">
-          <div class="cc-head" id="cc2h" style="color:#E53935">🔥 Peak — At the Limit</div>
-          <div class="cc-msg" id="cc2msg">Cooling pushes the stack to the operational limit. No room left for more compute.</div>
-          <div class="cc-info" id="cc2i"></div>
-        </div>
-        <div class="ccall" id="cc3" style="border-color:#14B8A6">
-          <div class="cc-head" id="cc3h" style="color:#14B8A6">❄ IceBrick Discharging</div>
-          <div class="cc-msg" id="cc3msg">Stored cooling offsets most of the chiller plant load — freeing grid capacity for the extra IT capacity.</div>
-          <div class="cc-info" id="cc3i"></div>
-        </div>
-        <!-- End-of-day-1 transition overlay (upper-left of chart) -->
-        <div class="transition-overlay" id="transitionOverlay">
-          <div class="tr-bubble">
-            <div class="tr-message">Now let's see how the <em>IceBrick system</em> reshapes the power allocation.</div>
-            <button class="tr-btn" id="trBtn"><span class="tr-icon">▶</span> Play IceBrick Day</button>
-          </div>
-        </div>
-        <!-- Play overlay -->
-        <div class="overlay" id="overlay">
-          <div class="ov-btn" id="ovBtn">▶</div>
-          <div class="ov-text">Watch the Design Day</div>
-          <div class="ov-sub">See how temperature steals your compute budget</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Bottom -->
-  <div class="bottom">
-    <button class="big-btn btn-play" id="bigBtn">▶ Play</button>
-    <div class="tl-wrap">
-      <div class="tl-bg" id="tlbg"><div class="tl-fill" id="tlfill"></div></div>
-      <div class="tl-hr"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
-    </div>
-    <div class="sp">
-      <button id="s1" onclick="setSpeed(1)">1×</button>
-      <button id="s2" onclick="setSpeed(2)">2×</button>
-      <button id="s4" onclick="setSpeed(4)">4×</button>
-      <button id="s6" onclick="setSpeed(6)">6×</button>
-      <button id="s8" onclick="setSpeed(8)" class="on">8×</button>
-    </div>
-  </div>
-</div>
-
-<!-- Centered Continue overlay (shown at auto-pause points) -->
-<div class="pause-overlay" id="pauseOverlay">
-  <div class="pause-backdrop"></div>
-  <div class="pause-bubble">
-    <button class="pause-btn" id="pauseOvBtn">▶</button>
-    <div class="pause-label">Continue</div>
-    <div class="pause-sub">Click to resume the animation</div>
-  </div>
-</div>
-
-<!-- transition overlay moved inside powerBox -->
 
 <script>
-document.addEventListener('DOMContentLoaded', function(){
+{
+const D={"bA":[7.893,7.309,6.983,6.769,6.734,6.575,6.506,6.36,6.181,6.769,6.716,6.628,6.575,6.84,7.66,8.221,8.828,10.042,10.715,11.132,11.179,9.93,9.235,8.597,7.957,7.395,6.751,6.522,6.39],"bL":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.659,5.686,9.839,11.172,11.271,5.223,2.731,1.183,0.0,0.0,0.0,0.0,0.0],"aA":[7.893,7.309,6.983,6.769,6.734,6.575,6.506,6.36,6.181,6.769,6.716,6.628,6.575,6.84,7.66,8.221,8.828,4.922,4.244,4.43,4.45,5.394,7.931,8.597,7.957,7.395,6.751,6.522,6.39],"aL":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.659,5.686,6.25,6.031,6.007,5.223,2.731,1.183,0.0,0.0,0.0,0.0,0.0],"pump":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.071,0.184,0.218,0.221,0.062,0.017,0.0,0.0,0.0,0.0,0.0,0.0],"gain":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.933,2.06,2.416,2.43,0.915,0.406,0,0,0,0,0,0],"make":[0,0,0,3.909,3.945,4.104,4.172,4.318,4.413,3.909,3.963,4.051,4.104,3.838,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"cin":[0,0,0,12344,12556,13546,13986,14938,15826,12344,12663,13209,13546,11928,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"cout":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12510,32357,38401,38884,10940,2916,0,0,0,0,0,0],"amb":[32.7,30.5,29.3,28.1,27.9,27,26.6,25.6,24.4,28.1,27.8,27.3,27,28.5,31.7,34.8,37.5,41.8,44.7,46.5,46.7,41.4,39,36.5,33.1,30.8,28,26.7,25.8]};
+const $=i=>document.getElementById(i), N=28, LIM=135.25, CEIL=123.479, K=LIM/CEIL;
+// D rows, MW from the engine, 19:00 the evening before to 23:00: air and liquid hall chillers before (bA,bL) and with ice (aA,aL), ice pump, efficiency gain, ice making; cin/cout ice charged/used (kW thermal); outside temperature.
+// Ice split: each hour the lowest total chiller power, with both halls' chillers kept at 40% load or more (the York sheet's range).
+const at=(a,t)=>{const i=Math.min(N-1,Math.floor(t)),f=t-i;return a[i]+(a[i+1]-a[i])*f};
+// 1.08 charged for every 1.00 discharged. Charging runs 22:00 to 09:00 (t=3 to 14); discharging starts at 11:00, when the load reaches the ceiling, and ends at 18:00
+const LOSS=1.08, CHG=[3,14], DIS=[16,23];
+const ss=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+// hourly ice-making power, drawn with a soft start and stop
+const mk=u=>u<=CHG[0]||u>=CHG[1]?0:at(D.make,Math.min(u,13))*ss((u-CHG[0])/2.2)*ss((CHG[1]-u)/1.6);
+const TT=[...Array(N*5+1).keys()].map(i=>i/5);
+const before=u=>at(D.bA,u)+at(D.bL,u);
+const store=[0];for(let i=0;i<N;i++)store.push(store[i]+(D.cin[i]-(D.cout[i]+D.cout[i+1])/2*LOSS)/3.517);
+const SUP=12.8;
+const STEPS=[
+ {title:'A very hot day without IceBrick',stops:[20],say:[
+  [0,'Evening','The computers (IT) need the same 100 MW all the time. What changes through the day is the power needed to keep them cool.'],
+  [3,'Night','The air outside is cooler, so cooling needs little power. Much of the site’s power limit sits unused.'],
+  [14,'Morning','It is getting hot, and the cooling machines have to work harder.'],
+  [18,'The hottest hours','Cooling now needs more than three times as much power as at night. The site is at its limit. The box shows the power the chillers (cooling machines) draw, and what each hall’s chillers need per ton of cooling.','hot'],
+  [22,'Evening again','The peak lasted only a few hours, yet it decides how many computers the site can run all year.']]},
+ {title:'The same day with IceBrick',stops:[20],say:[
+  [0,'Evening','Same site, same weather. This time there is an IceBrick system, and it starts the evening empty.'],
+  [3,'Making ice','IceBrick uses the spare power at night to make ice. The bricks fill up.','cold'],
+  [14,'The ice is ready','One night of ice is stored and waiting for the heat.','cold'],
+  [16,'The ice takes over','Melting ice helps both halls, so every chiller has less to do and runs more efficiently. At the peak, the air hall’s chillers need 17% less power per ton, and the liquid hall’s 20% less.','cold'],
+  [23,'The peak is gone','The highest point of the day fell from 135.25 to 123.48 MW. That leaves 11.77 MW of room under the limit.','cold']]},
+ {title:'Use the freed power for more computers',stops:[20],say:[
+  [0,'Fill the room','The freed power unlocks 9.53 MW of IT: new computers, plus the cooling and auxiliary power they need.','cold'],
+  [3,'Night','The site makes ice and runs the unlocked IT, still within its limit.','cold'],
+  [14,'Morning','The extra computers keep running as the day heats up.','cold'],
+  [16,'The hottest hours','The site carries 109.53 MW of IT at the hour when it could carry only 100 before.','cold'],
+  [22,'All day, every hour','More computers, and the site never goes over the same power limit.','cold']]}];
+// chillers at the 15:00 peak, from the engine: MW drawn, then kW per ton for the air hall and the liquid hall (ice pump not included)
+const PEAK=[[22.450,1.3105,0.5663],[10.457,1.0869,0.4522]];PEAK.push([PEAK[1][0]*K,PEAK[1][1],PEAK[1][2]]);
+let s=0,t=0,run=false,spd=1.3,last=0,raf=0,stop=0,F=true,geo=null;
+$('bricks').innerHTML='<i></i>'.repeat(20);
+$('steps').innerHTML=STEPS.map((x,i)=>`<button data-i="${i}" aria-label="Step ${i+1}: ${x.title}"></button>`).join('');
+const layers=()=>{const k=s===2?K:1, L=[['it',()=>100]];
+ if(s===2)L.push(['new',()=>100*K-100]);
+ L.push(['sup',()=>SUP*k],['cool',u=>at(s?D.aA:D.bA,u)*k],['liq',u=>at(s?D.aL:D.bL,u)*k]);
+ if(s)L.push(['mk',u=>(mk(u)+at(D.pump,u))*k]);return L};
+const total=u=>layers().reduce((a,l)=>a+l[1](u),0);
+const hr=u=>{const m=Math.round(((19+u)%24)*60)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.floor(m%60/10)*10).padStart(2,'0')};
+const deg=c=>F?Math.round(c*1.8+32)+' °F':c.toFixed(1)+' °C';
 
-// ── User-configurable parameters (set by sliders) ──
-var USER_IT=20;    // IT nameplate MW
-var USER_MAXP=1.60; // peak PUE
-
-// ── Derived constants (recomputed by rebuild()) ──
-var GL,C_NO,IT_UNLOCK_PCT,ANC,MINP,MAXP,C2H,IB_FRAC,CHG_MW,CHG_BUFFER;
-var IT_BASE,IT_UNLOCK,C_IB;
-var CHG_S=22,CHG_E=10,DIS_S=10,DIS_E=22;
-var N=96;
-var MONO='"JetBrains Mono","SF Mono",Consolas,monospace';
-var SANS='"Outfit",system-ui,sans-serif';
-
-function deriveConstants(itMW, peakPUE){
-  USER_IT   = itMW;
-  USER_MAXP = peakPUE;
-  MINP  = parseFloat(Math.max(1.05, peakPUE - 0.20).toFixed(2));  // night PUE = peak - 0.20
-  MAXP  = peakPUE;
-  C2H   = 0.98;
-  ANC   = itMW * 0.075;  // ancillary scales with IT size (~7.5%)
-  C_NO  = itMW;          // problem-mode IT = nameplate
-  // IceBrick unlocks ~10.5% more IT (fixed %)
-  IT_UNLOCK_PCT = 0.105;
-  IT_UNLOCK = parseFloat((itMW * IT_UNLOCK_PCT).toFixed(2));
-  IT_BASE   = C_NO;
-  C_IB      = C_NO + IT_UNLOCK;
-  // Grid limit = IT + ANC + actual peak cooling (PUE now capped, so this is exact)
-  var peakCoolNoIB = Math.max(0.3, C_NO*(peakPUE-1) - ANC);
-  GL = parseFloat((C_NO + ANC + peakCoolNoIB * 1.05).toFixed(1));
-  // IceBrick charging power scales with IT size
-  CHG_MW  = parseFloat((itMW * 0.075).toFixed(2));
-  IB_FRAC = 0.40;
-  CHG_BUFFER = 0;  // charging hard-capped to GL directly
+function build(){
+ const el=$('svg'),W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+ const l=44,r=10,th=74,top=th+22,bot=H-30,w=W-l-r,x=u=>l+u/N*w,y=v=>bot-(Math.max(90,v)-90)/50*(bot-top);
+ const tt=c=>th-6-(c-22)/27*(th-24);
+ const hrs=TT,P=f=>hrs.map((u,i)=>x(u).toFixed(1)+','+f(u,i).toFixed(1));
+ let o=`<defs><clipPath id="cp"><rect id="cr" x="${l}" y="0" height="${H}" width="0"/></clipPath><pattern id="ht" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--ice)" opacity=".28"/><rect width="3.5" height="8" fill="var(--ice)"/></pattern><pattern id="hn" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="11" height="11" fill="var(--new)"/><rect width="3" height="11" fill="var(--org)"/></pattern><pattern id="hg" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--gain)" opacity=".25"/><rect width="3.5" height="8" fill="var(--gain)"/></pattern></defs>`;
+ o+=`<rect x="${l}" y="0" width="${x(11.8)-l}" height="${bot}" fill="var(--night)"/><rect x="${x(24.4)}" y="0" width="${x(N)-x(24.4)}" height="${bot}" fill="var(--night)"/>`;
+ for(const v of[90,100,110,120,130,140])o+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l-7}" y="${y(v)+5}" text-anchor="end">${v}</text>`;
+ const tick=W<560?8:4;for(let i=1;i<=N;i+=tick)o+=`<text x="${x(i)}" y="${H-9}" text-anchor="middle">${hr(i)}</text>`;
+ const L=layers();let base=hrs.map(()=>0);o+='<g clip-path="url(#cp)">';
+ for(const[n,f]of L){const up=base.map((b,i)=>b+f(hrs[i]));
+  o+=`<polygon points="${[...P((u,i)=>y(up[i])),...P((u,i)=>y(base[i])).reverse()].join(' ')}" fill="${n==='new'?'url(#hn)':`var(--${n})`}"/>`;
+  base=up}
+ o+='</g>';
+ geo={x,y,tt,l,w,bot,top};
+ return {o,L,base,P,x,y,tt,l,W,H,r,bot,top,hrs,tick};
 }
-
-function sig(x,c,s){return 1/(1+Math.exp(-s*(x-c)))}
-function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
-function getTemp(h){var minT=20,maxT=41,hh=h<6?h+24:h,t;if(hh<15){t=(1-Math.cos((hh-6)/9*Math.PI))/2}else{t=(1+Math.cos((hh-15)/15*Math.PI))/2}return minT+(maxT-minT)*t}
-function getPUE(h){var env=Math.max(0,sig(h,11,1)-sig(h,19.5,1));return MINP+(MAXP-MINP)*(env/0.9719)}
-function isChg(h){return h>=CHG_S||h<CHG_E}
-function isDis(h){return h>=DIS_S&&h<DIS_E}
-function getSoC(h){if(isChg(h)){var el=h>=CHG_S?(h-CHG_S):(h+24-CHG_S);return clamp(el/12,0,1)}if(isDis(h)){return clamp(1-(h-DIS_S)/12,0,1)}return h<DIS_S?1:0}
-
-// Taper over the last TAPER_H hours of each cycle → smoothly reaches 0 at transition
-var TAPER_H=1.5;
-function chgTaper(h){
-  // Charging ends at CHG_E=10; position in cycle = hours since CHG_S (wrapping midnight)
-  var el=h>=CHG_S?(h-CHG_S):(h+24-CHG_S); // 0..12
-  var remaining=12-el; // hours left in charging cycle
-  if(remaining>=TAPER_H)return 1;
-  return Math.max(0,remaining/TAPER_H);
+function chart(){
+ const g=build();if(!g)return;let{o,P,x,y,tt,l,W,r,bot,hrs}=g;
+ const narrow=W<560;
+ if(s===1){const bt=hrs.map(u=>100+SUP+before(u)),af=hrs.map(total);
+  const p=hrs.map((u,i)=>i).filter(i=>hrs[i]>=DIS[0]&&hrs[i]<=DIS[1]), md=hrs.map((u,i)=>Math.max(af[i],bt[i]-at(D.gain,u)));
+  const ar=(a,b,f)=>`<polygon points="${p.map(i=>x(hrs[i])+','+y(a[i])).join(' ')} ${p.slice().reverse().map(i=>x(hrs[i])+','+y(Math.min(a[i],b[i]))).join(' ')}" fill="url(#${f})"/>`;
+  o+='<g clip-path="url(#cp)">'+ar(md,af,'ht')+ar(bt,md,'hg')+'</g>';
+  o+=`<polyline points="${P((u,i)=>y(bt[i])).join(' ')}" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="5 4"/>`}
+ o+=`<g clip-path="url(#cp)"><polyline points="${P(i=>y(total(i))).join(' ')}" fill="none" stroke="var(--text)" stroke-width="2.5"/></g>`;
+ o+=`<line x1="${l}" x2="${W-r}" y1="${y(LIM)}" y2="${y(LIM)}" stroke="var(--text)" stroke-width="2" stroke-dasharray="8 5"/><text class="lb" x="${l+8}" y="${y(LIM)-8}" style="fill:var(--text)">Power limit 135.25 MW</text>`;
+ // band names, revealed as the day plays
+ const lb=(u,v,c,tx,a='start')=>`<text class="lb" x="${x(u)}" y="${y(v)+5}" text-anchor="${a}" style="fill:${c}">${tx}</text>`;
+ const k=s===2?K:1,nb=s===2?100*K:100,c0=s?D.aA:D.bA,c1=s?D.aL:D.bL,lc=nb+(SUP+at(c0,19)+at(c1,19)/2)*k-(s?0:.4), lq=(v,tx)=>`<text class="lb lq" x="${x(18.75)}" y="${y(v)+4.5}" text-anchor="middle" style="fill:#fff">${tx}</text>`;
+ o+='<g clip-path="url(#cp)">'+lb(.4,95,'var(--ink-it)',narrow?'IT - 100 MW':'IT Nameplate - 100 MW');
+ if(s===2)o+=lb(.4,104.7,'var(--ink-new);paint-order:stroke;stroke:var(--new);stroke-width:7px;stroke-linejoin:round',narrow?'Unlocked 9.53 MW':'Unlocked IT 9.53 MW');
+ o+=(narrow?lb(.4,nb+SUP*k/2,'var(--ink-it)','Auxiliary'):W-r-x(20)-56>=150?lb(.4,nb+SUP*k/2,'var(--ink-it)','Auxiliary - pumps, fan coils, lights, coffee machines :)'):lb(.4,nb+SUP*k*.69,'var(--ink-it)','Auxiliary - pumps, fan coils,')+lb(.4,nb+SUP*k*.31,'var(--ink-it)','lights, coffee machines :)'))+lb(.4,nb+SUP*k+3.4*k,'#fff',narrow?'Air chillers':'Air hall chillers')+(narrow?'':lq(lc+1.25,'Liquid hall')+lq(lc-1.25,'chillers'));
+ if(s)o+=lb(8.5,nb+(SUP+6.5+2.1)*k,'#fff','Making ice','middle');
+ if(s===1)o+=lb(15.9,132.6,'var(--gain-t)',narrow?'Efficiency':'Efficiency gain','end')+lb(15.9,128.6,'var(--ice-t)',narrow?'Ice':'Cooling done by ice','end');
+ o+='</g>';
+ o+=`<text x="${l+8}" y="17">Outside temperature</text><polyline points="${P(u=>tt(at(D.amb,u))).join(' ')}" fill="none" stroke="var(--amb-l)" stroke-width="1.5" opacity=".35"/><g clip-path="url(#cp)"><polyline points="${P(u=>tt(at(D.amb,u))).join(' ')}" fill="none" stroke="var(--amb-l)" stroke-width="3" stroke-linejoin="round"/></g>`;
+ o+=`<line id="cur" y1="0" y2="${bot}" stroke="var(--text)" stroke-width="1.5"/><circle id="sun" r="7" fill="var(--amb-l)" stroke="var(--panel)" stroke-width="2"/><circle id="dot" r="6" fill="var(--text)" stroke="var(--panel)" stroke-width="2"/>`;
+{const yc=y(total(20)),side=W-r-x(20)-46>=168,bw=side?Math.min(180,W-r-x(20)-46):174,bh=s?166:130;
+  const bx=side?x(20)+44:x(20)-bw-4,by=side?Math.max(78,yc-bh/2):bot-bh-4;
+  const tipX=x(20)+(side?13:-13),tipY=side?yc:yc+12,fx=side?bx-4:tipX,fy=side?yc:by-4;
+  const d=side?`M${fx} ${fy}H${tipX}M${tipX+13} ${tipY-10}L${tipX} ${tipY}L${tipX+13} ${tipY+10}`:`M${fx} ${fy}V${tipY}M${tipX-10} ${tipY+13}L${tipX} ${tipY}L${tipX+10} ${tipY+13}`;
+  o+=`<g id="pk" style="--dx:${side?'9px':'0px'};--dy:${side?'0px':'8px'}"><g class="ar"><path d="${d}" stroke="var(--panel)" stroke-width="10"/><path d="${d}" stroke="var(--text)" stroke-width="4.5"/></g><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="10"/><text class="h" x="${bx+11}" y="${by+20}">Chillers at the peak</text><text class="m" x="${bx+11}" y="${by+47}">${(PEAK[s][0]+.0005).toFixed(1)} MW</text>${(s?[['Air hall',1,71],['Liquid hall',2,110]]:[['Air hall',1,71],['Liquid hall',2,92]]).map(([n,j,d])=>`<text class="h" x="${bx+11}" y="${by+d}">${n}</text><text class="k" x="${bx+bw-11}" y="${by+d}" text-anchor="end">${PEAK[s][j].toFixed(2)} kW/ton</text>${s?`<text class="w" x="${bx+bw-11}" y="${by+d+16}" text-anchor="end">before discharge: ${PEAK[0][j].toFixed(2)}</text>`:''}`).join('')}<text class="a" id="pka" x="${bx+11}" y="${by+bh-13}"></text></g>`}
+ $('svg').innerHTML=o;
+ const key=[['it','IT Nameplate'],...(s===2?[['new','Unlocked IT']]:[]),['sup','Auxiliary'],['cool','Air hall chillers'],['liq','Liquid hall chillers'],...(s?[['mk','Making ice, ice pump']]:[])];
+ $('keys').innerHTML=key.map(([c,n])=>`<span><i${c==='new'?' class="n"':''} style="--c:var(--${c})"></i>${n}</span>`).join('')+(s===1?'<span><i class="h"></i>Cooling done by ice</span><span><i class="h g"></i>Efficiency gain</span><span><i style="height:0;border-radius:0;background:none;border-top:2px dashed var(--red)"></i>Without IceBrick</span>':'')+'<span style="color:var(--muted)">MW, from 90 up</span>';
+ tickUI();
 }
-function disTaper(h){
-  // Discharge ends at DIS_E=22; position = h-DIS_S
-  var el=h-DIS_S; // 0..12
-  var remaining=12-el;
-  if(remaining>=TAPER_H)return 1;
-  return Math.max(0,remaining/TAPER_H);
+function tickUI(){
+ const S=STEPS[s],T=total(t),c=S.say.filter(q=>q[0]<=t+1e-6).pop();
+ if($('sayh').textContent!==c[1]){$('sayh').textContent=c[1];$('sayp').textContent=c[2];$('say').className='say '+(c[3]||'')}
+ $('tv').textContent=hr(t);$('dv').textContent=Math.round((19+t)*60)<1440?'Sep 5, 2022':'Sep 6, 2022';$('tmpv').textContent=deg(at(D.amb,t));
+ const k=s===2?K:1;
+ $('n1').textContent=(T+.002).toFixed(1)+' MW';
+ $('n2').textContent=((s?at(D.aA,t)+at(D.aL,t)+at(D.pump,t)+mk(t):before(t))*k+1e-6).toFixed(1)+' MW';
+ $('n2l').textContent=s?'Chillers + ice system':'Chillers use';
+ $('n3').textContent=Math.max(0,LIM-T).toFixed(1)+' MW';$('n3').style.color=LIM-T<.3&&!s?'var(--red)':'';
+ const f=Math.min(1,at(store,t)/store[14]);
+ [...$('bricks').children].forEach((b,i)=>{const n=(4-Math.floor(i/4))*4+i%4;b.style.setProperty('--f',Math.max(0,Math.min(1,f*20-n)).toFixed(3))});
+ $('gv').textContent=Math.round(f*100)+'% full';
+ $('gs').textContent=t>=CHG[0]&&t<CHG[1]?'Making ice':t>=DIS[0]&&t<DIS[1]?'Ice is cooling the site':f>.9?'Full and ready':'Empty, waiting for night';
+ $('seek').value=t;
+ if(geo){const X=geo.x(t);$('pka').textContent='Ambient '+deg(D.amb[20]);$('pk').classList.toggle('on',t>=19.9&&t<=20.9);$('cr').setAttribute('width',Math.max(0,X-geo.l));
+  for(const a of['x1','x2'])$('cur').setAttribute(a,X);
+  $('sun').setAttribute('cx',X);$('sun').setAttribute('cy',geo.tt(at(D.amb,t)));
+  $('dot').setAttribute('cx',X);$('dot').setAttribute('cy',geo.y(T))}
+ $('play').textContent=run?'Pause':t>=N?(s<2?'Next step':'See the result'):t>0?'Continue':'Play';
 }
-function chgEaseIn(h){
-  // Ease in at start of charging cycle (CHG_S=22)
-  var el=h>=CHG_S?(h-CHG_S):(h+24-CHG_S); // 0..12
-  if(el>=TAPER_H)return 1;
-  var t=el/TAPER_H;
-  return t*t*(3-2*t); // smoothstep
+// start-of-cycle flash: two slow flashes in 1.4 s, while the day keeps running
+const CYCLES=[[CHG[0],'chg','Charging cycle started'],[DIS[0],'dis','Discharging cycle started']];
+let fto=0;
+function unflash(){clearTimeout(fto);$('flash').className='';$('flash').textContent='';$('gauge').classList.remove('on')}
+function flash(c){unflash();const e=$('flash');void e.offsetWidth;e.innerHTML=c[2]+'<small>'+hr(c[0])+'</small>';e.className=c[1]+' on';$('gauge').classList.add('on');fto=setTimeout(unflash,1400)}
+const crossed=(p,u)=>s?CYCLES.find(c=>p<c[0]&&u>=c[0]):null;
+function loop(n){if(!run)return;const dt=last===null?0:Math.max(0,Math.min(.1,(n-last)/1000));last=n;
+ const p=t;t=Math.min(N,t+dt*1.9*spd);
+ const cy=crossed(p,t);if(cy)flash(cy);
+ const q=STEPS[s].stops.find(v=>p<v&&t>=v);
+ if(q!=null){t=q;run=false}else if(t>=N)run=false;
+ tickUI();if(run)raf=requestAnimationFrame(loop)}
+function go(){cancelAnimationFrame(raf);run=true;last=null;tickUI();raf=requestAnimationFrame(loop)}
+function halt(){run=false;cancelAnimationFrame(raf)}
+function show(v){halt();unflash();for(const i of['cover','stage','end'])$(i).hidden=i!==v;scrollTo(0,0)}
+function step(i,auto){show('stage');s=i;t=0;$('title').textContent=STEPS[i].title;$('gauge').hidden=!i;$('sayh').textContent='';
+ [...$('steps').children].forEach((b,j)=>{b.classList.toggle('on',j<=i);b.toggleAttribute('aria-current',j===i)});chart();if(auto)go()}
+$('start').onclick=$('again').onclick=()=>step(0,false);
+$('back').onclick=()=>show('cover');
+$('play').onclick=()=>{if(run){halt();tickUI()}else if(t>=N){s<2?step(s+1,true):show('end')}else go()};
+$('seek').oninput=e=>{halt();const p=t;t=+e.target.value;const c=crossed(p,t);if(c)flash(c);else if(t<p)unflash();tickUI()};
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b)step(+b.dataset.i,false)};
+$('spd').onclick=e=>{const b=e.target.closest('button');if(!b)return;spd=+b.dataset.s;[...$('spd').children].forEach(c=>c.classList.toggle('on',c===b))};
+$('unit').onclick=()=>{F=!F;$('unit').textContent=F?'Show °C':'Show °F';if(!$('stage').hidden)tickUI()};
+$('theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme!=='dark';r.dataset.theme=d?'dark':'light';$('theme').textContent=d?'Light':'Dark'};
+addEventListener('keydown',e=>{if($('stage').hidden||e.target.closest('button,input,summary'))return;if(e.code==='Space'){e.preventDefault();$('play').click()}});
+const ro=new ResizeObserver(()=>{if(!$('stage').hidden)chart()});ro.observe($('svg'));
+window.__a={step,set:v=>{halt();t=v;tickUI()},total,show};
 }
-function disEaseIn(h){
-  // Ease in at start of discharge cycle (DIS_S=10)
-  var el=h-DIS_S; // 0..12
-  if(el>=TAPER_H)return 1;
-  var t=el/TAPER_H;
-  return t*t*(3-2*t); // smoothstep
-}
-
-// Precompute — built by rebuild(), called after slider confirmation
-var dP=[],dS=[],dT=[];
-
-function rebuild(){
-  dP=[];dS=[];dT=[];
-  for(var i=0;i<N;i++){
-    var h=i/N*24,temp=getTemp(h),pue=getPUE(h);
-    var comp=C_NO,cool=Math.max(0.3,comp*(pue-1)-ANC),tot=comp+ANC+cool;
-    var rt=C2H*comp/3.517*1000,kwrt=1000*cool/rt;
-    dP.push({h:h,temp:temp,pue:pue,comp:comp,anc:ANC,cool:cool,total:tot,kwrt:kwrt,charge:0,ibCool:0,soc:0});
-
-    var c2=IT_BASE+IT_UNLOCK,fc=Math.max(0.3,c2*(pue-1)-ANC),r2=C2H*c2/3.517*1000,kb=1000*fc/r2;
-    var soc=getSoC(h),chg=isChg(h),dis=isDis(h)&&soc>0;
-    var ibf=0,ibm=0,cm=0;
-    if(dis){var pn=clamp((pue-MINP)/(MAXP-MINP),0,1);ibf=IB_FRAC*Math.max(0.3,pn)*clamp(soc/0.05,0,1)*disTaper(h)*disEaseIn(h);ibm=fc*ibf}
-    var effBonus=dis?Math.min(ibm,ibm*ibf*0.8):0;
-    var cc=fc-ibm,lf=cc/Math.max(0.01,fc),ki=kb*(0.65+0.35*lf),cmw=cc*(ki/kb);
-    if(chg){var headroom=Math.max(0,GL-(c2+ANC+cmw));cm=Math.min(CHG_MW,headroom)*chgTaper(h)*chgEaseIn(h)}
-    var t2=c2+ANC+cmw+cm,ep=t2/c2;
-    dS.push({h:h,temp:temp,pue:pue,pueEff:ep,comp:IT_BASE,unlock:IT_UNLOCK,compTotal:c2,anc:ANC,cool:cmw,ibCool:ibm,effBonus:effBonus,charge:cm,total:t2,kwrt:kb,kwrtImp:ki,soc:soc,charging:chg,discharging:dis,fullCool:fc});
-    dT.push({h:h,temp:temp});
-  }
-}
-
-// Initial build with defaults so canvas renders before config is submitted
-deriveConstants(20, 1.60);
-rebuild();
-
-// State
-var mode='problem',progress=0,playing=false,speed=8,af=null,lt=0,paused=false;
-var nextPause=0;
-var pausePts={problem:[0.25,0.605],solution:[0.46,0.615]};
-var started=false;
-
-// Canvas
-var pC=document.getElementById('powerChart');
-var pX=pC.getContext('2d');
-
-function resize(){
-  var pw=pC.parentElement.clientWidth-24,ph=pC.parentElement.clientHeight-100;
-  if(pw<100)pw=400;if(ph<50)ph=200;
-  pC.width=pw*2;pC.height=ph*2;pC.style.width=pw+'px';pC.style.height=ph+'px';
-}
-resize();
-window.addEventListener('resize',function(){resize();draw()});
-
-function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath()}
-function sg(arr,i){if(!arr||i<0||i>=arr.length)return null;return arr[i]}
-
-function draw(){
-  var data=mode==='problem'?dP:dS;
-  if(!data||!data.length)return;
-  var W=pC.width,H=pC.height,pL=84,pR=104,pT=24,pB=46;
-  var cw=W-pL-pR,ch=H-pT-pB,minY=10,mx=GL*1.30;
-  var tempMinF=60,tempMaxF=110;
-
-  pX.clearRect(0,0,W,H);
-
-  var toX=function(idx){var d=sg(data,idx);return d?pL+(d.h/24)*cw:pL};
-  var toY=function(mw){if(mw<minY)mw=minY;return pT+ch-((mw-minY)/(mx-minY)*ch)};
-  var toTempY=function(c){var f=c*1.8+32;f=Math.max(tempMinF,Math.min(tempMaxF,f));return pT+ch-((f-tempMinF)/(tempMaxF-tempMinF)*ch)};
-
-  // Grid (more visible)
-  pX.strokeStyle='rgba(255,255,255,0.06)';pX.lineWidth=1;
-  for(var mw=Math.ceil(minY);mw<=Math.ceil(mx);mw+=2){pX.beginPath();pX.moveTo(pL,toY(mw));pX.lineTo(pL+cw,toY(mw));pX.stroke()}
-  // Bolder gridline every 5 MW
-  pX.strokeStyle='rgba(255,255,255,0.12)';pX.lineWidth=1;
-  for(var mw=Math.ceil(minY);mw<=Math.ceil(mx);mw+=5){pX.beginPath();pX.moveTo(pL,toY(mw));pX.lineTo(pL+cw,toY(mw));pX.stroke()}
-
-  // Y labels (left, MW)
-  pX.fillStyle='rgba(255,255,255,0.85)';pX.font='bold 26px '+MONO;pX.textAlign='right';pX.textBaseline='middle';
-  for(var mw=Math.ceil(minY);mw<=Math.ceil(mx);mw+=5)pX.fillText(mw,pL-12,toY(mw));
-  // Y axis title
-  pX.save();pX.translate(24,pT+ch/2);pX.rotate(-Math.PI/2);pX.textAlign='center';pX.fillStyle='rgba(255,255,255,0.7)';pX.font='bold 22px '+SANS;pX.fillText('Power (MW)',0,0);pX.restore();
-
-  // Y labels (right, °F)
-  pX.fillStyle='rgba(251,191,36,0.95)';pX.font='bold 26px '+MONO;pX.textAlign='left';pX.textBaseline='middle';
-  for(var f=70;f<=100;f+=10){var fy=pT+ch-((f-tempMinF)/(tempMaxF-tempMinF)*ch);pX.fillText(f+'°F',pL+cw+12,fy)}
-  // Right Y axis title
-  pX.save();pX.translate(W-24,pT+ch/2);pX.rotate(Math.PI/2);pX.textAlign='center';pX.fillStyle='rgba(251,191,36,0.85)';pX.font='bold 22px '+SANS;pX.fillText('Outside Temperature',0,0);pX.restore();
-
-  // X labels
-  pX.textAlign='center';pX.textBaseline='top';pX.font='bold 26px '+MONO;pX.fillStyle='rgba(255,255,255,0.85)';
-  for(var hr=0;hr<=24;hr+=3)pX.fillText(String(hr).padStart(2,'0')+':00',pL+(hr/24)*cw,pT+ch+14);
-
-  // Power limit
-  var limY=toY(GL);
-  pX.strokeStyle='rgba(239,68,68,0.8)';pX.lineWidth=4;pX.setLineDash([12,7]);
-  pX.beginPath();pX.moveTo(pL,limY);pX.lineTo(pL+cw,limY);pX.stroke();pX.setLineDash([]);
-  pX.fillStyle='rgba(239,68,68,1)';pX.font='bold 24px '+MONO;pX.textAlign='left';pX.textBaseline='alphabetic';
-  pX.fillText(GL.toFixed(0)+' MW Operational Limit',pL+10,limY-12);
-
-  var mi=Math.floor(progress*N);mi=clamp(mi,1,N);
-
-  var layers=mode==='problem'?[
-    {k:'comp',c:'rgba(47,62,78,0.95)',n:'IT Load',lc:'#94A3B8',hatch:false},
-    {k:'anc',c:'rgba(245,124,0,0.85)',n:'Ancillary',lc:'#FFB74D',hatch:false},
-    {k:'cool',c:'rgba(229,57,53,0.85)',n:'Cooling Load',lc:'#FCA5A5',hatch:false}
-  ]:[
-    {k:'comp',c:'rgba(47,62,78,0.95)',n:'IT Load',lc:'#94A3B8',hatch:false},
-    {k:'unlock',c:'rgba(201,201,201,0.95)',n:'Added IT Capacity (IceBrick)',lc:'#374151',hatch:false},
-    {k:'anc',c:'rgba(245,124,0,0.85)',n:'Ancillary',lc:'#FFB74D',hatch:false},
-    {k:'cool',c:'rgba(229,57,53,0.85)',n:'Chiller plant (electrical)',lc:'#FCA5A5',hatch:false},
-    {k:'ibCool',c:'rgba(255,255,255,0.35)',n:'IceBrick Discharge (avoided cooling)',lc:'#FFFFFF',hatch:true,effBonusLegend:true},
-    {k:'charge',c:'rgba(0,177,214,0.78)',n:'IceBrick Charging',lc:'#7DD3FC',hatch:false}
-  ];
-
-  // Areas
-  for(var li=0;li<layers.length;li++){
-    pX.beginPath();
-    for(var j=0;j<mi;j++){var dd=sg(data,j);if(!dd)continue;var cum=0;for(var k=0;k<=li;k++)cum+=(dd[layers[k].k]||0);var px=toX(j),py=toY(cum);if(j===0)pX.moveTo(px,py);else pX.lineTo(px,py)}
-    for(var j=mi-1;j>=0;j--){var dd=sg(data,j);if(!dd)continue;var cum=0;for(var k=0;k<li;k++)cum+=(dd[layers[k].k]||0);pX.lineTo(toX(j),toY(cum))}
-    pX.closePath();
-
-    if(layers[li].hatch){
-      // IceBrick discharge: white diagonal stripe pattern showing avoided cooling
-      pX.save();
-      pX.clip();
-      // Soft white wash background
-      pX.fillStyle='rgba(255,255,255,0.10)';pX.fill();
-      // Diagonal stripes
-      pX.strokeStyle='rgba(255,255,255,0.55)';pX.lineWidth=2;
-      for(var sx2=-H;sx2<W+H;sx2+=10){
-        pX.beginPath();pX.moveTo(sx2,H);pX.lineTo(sx2+H,0);pX.stroke();
-      }
-      // White border along the top edge
-      pX.beginPath();
-      for(var j=0;j<mi;j++){var dd=sg(data,j);if(!dd)continue;var cum=0;for(var k=0;k<=li;k++)cum+=(dd[layers[k].k]||0);var px=toX(j),py=toY(cum);if(j===0)pX.moveTo(px,py);else pX.lineTo(px,py)}
-      pX.strokeStyle='rgba(255,255,255,0.9)';pX.lineWidth=2;pX.setLineDash([6,4]);pX.stroke();pX.setLineDash([]);
-      pX.restore();
-
-      // ── Efficiency Bonus sub-strip (lighter teal) inside ibCool band ──
-      // Formula: 0.8% kW/ton improvement per 1% load reduction
-      if(mode==='solution'){
-        pX.beginPath();
-        for(var j=0;j<mi;j++){
-          var dd=sg(data,j);if(!dd)continue;
-          var cumBelow=0;for(var k=0;k<li;k++)cumBelow+=(dd[layers[k].k]||0);
-          var ebv=dd.effBonus||0;
-          var px=toX(j),py=toY(cumBelow+ebv);
-          if(j===0)pX.moveTo(px,py);else pX.lineTo(px,py);
-        }
-        for(var j=mi-1;j>=0;j--){
-          var dd=sg(data,j);if(!dd)continue;
-          var cumBelow=0;for(var k=0;k<li;k++)cumBelow+=(dd[layers[k].k]||0);
-          pX.lineTo(toX(j),toY(cumBelow));
-        }
-        pX.closePath();
-        pX.save();
-        pX.clip();
-        // Lighter teal fill
-        pX.fillStyle='rgba(45,255,220,0.40)';pX.fill();
-        // Top edge bright teal line
-        pX.beginPath();
-        for(var j=0;j<mi;j++){
-          var dd=sg(data,j);if(!dd)continue;
-          var cumBelow=0;for(var k=0;k<li;k++)cumBelow+=(dd[layers[k].k]||0);
-          var ebv=dd.effBonus||0;
-          if(ebv>0){var px=toX(j),py=toY(cumBelow+ebv);if(j===0||!(sg(data,j-1)||{}).effBonus)pX.moveTo(px,py);else pX.lineTo(px,py);}
-        }
-        pX.strokeStyle='rgba(45,255,220,0.95)';pX.lineWidth=2;pX.setLineDash([]);pX.stroke();
-        pX.restore();
-        // ── Fixed labels: use peak discharge index from full dataset (never moves) ──
-        // Find the index with max ibCool across the full dS array
-        var peakIbIdx=0,peakIbVal=0;
-        for(var pi=0;pi<dS.length;pi++){if((dS[pi].ibCool||0)>peakIbVal){peakIbVal=dS[pi].ibCool||0;peakIbIdx=pi;}}
-        var fixedX=pL+cw/2;  // always horizontally centered on chart
-
-        // "Indirect reduction — Efficiency gain" label in teal strip
-        var ebdFull=dS[peakIbIdx];
-        if(ebdFull&&(ebdFull.effBonus||0)>0.05){
-          var cumBelow=0;for(var k=0;k<li;k++)cumBelow+=(ebdFull[layers[k].k]||0);
-          var ebH=(ebdFull.effBonus/(mx-minY))*ch;
-          if(ebH>14){
-            pX.font='bold 24px '+SANS;
-            pX.fillStyle='rgba(255,255,255,0.97)';
-            pX.textAlign='center';pX.textBaseline='middle';
-            pX.fillText('Indirect reduction — Efficiency gain',fixedX,toY(cumBelow+ebdFull.effBonus/2));
-          }
-        }
-
-        // "Direct Avoided Cooling" label in upper hatched part
-        var dacdFull=dS[peakIbIdx];
-        if(dacdFull&&(dacdFull.ibCool||0)>0.05){
-          var cumBelow=0;for(var k=0;k<li;k++)cumBelow+=(dacdFull[layers[k].k]||0);
-          var ebv=dacdFull.effBonus||0,ibv=dacdFull.ibCool||0;
-          var upperMid=cumBelow+ebv+(ibv-ebv)/2;
-          var upperH=((ibv-ebv)/(mx-minY))*ch;
-          if(upperH>14){
-            pX.font='bold 24px '+SANS;
-            pX.fillStyle='rgba(255,255,255,0.97)';
-            pX.textAlign='center';pX.textBaseline='middle';
-            pX.fillText('Direct Avoided Cooling',fixedX,toY(upperMid));
-          }
-        }
-      }
-    }else{
-      pX.fillStyle=layers[li].c;pX.fill();
-    }
-  }
-
-  // Draw layer name labels inside each area (at 25% across the filled region)
-  var shortNames=mode==='problem'?['IT','Ancillary','Cooling']:['IT','Added IT','Ancillary','Chiller plant','','Charging'];
-  if(mi>10){
-    var labelIdx=Math.min(Math.floor(mi*0.25),mi-1);
-    var ld=sg(data,labelIdx);
-    if(ld){
-      var lxPos=toX(labelIdx);
-      var cumB=0;
-      pX.textAlign='left';pX.textBaseline='middle';
-      for(var li=0;li<layers.length;li++){
-        var v=ld[layers[li].k]||0;
-        var areaH=(v/(mx-minY))*ch;
-        var midYL=toY(cumB+v/2);
-        // Special case for the bottom IT layer: anchor in visible portion (cumB=0 to 20, but only 10-20 is visible)
-        if(li===0&&cumB===0){midYL=toY((minY+v)/2)}
-        cumB+=v;
-        if(areaH>32&&v>0.1){
-          pX.font='bold 30px '+SANS;
-          if(layers[li].hatch){
-            pX.fillStyle='rgba(255,255,255,0.95)';
-          }else if(layers[li].k==='unlock'){
-            pX.fillStyle='rgba(31,41,55,0.95)';
-          }else{
-            pX.fillStyle='rgba(255,255,255,0.92)';
-          }
-          pX.fillText(shortNames[li]||layers[li].n,lxPos+10,midYL);
-        }
-      }
-    }
-  }
-
-  // Sweep + labels
-  var di=clamp(mi-1,0,N-1),dd=sg(data,di);
-  if(dd){
-    var sx=toX(di);
-    pX.strokeStyle='rgba(255,255,255,0.7)';pX.lineWidth=3;pX.beginPath();pX.moveTo(sx,pT);pX.lineTo(sx,pT+ch);pX.stroke();
-    var cb=0;
-    for(var li=0;li<layers.length;li++){
-      var v=dd[layers[li].k]||0;if(v<0.05){cb+=v;continue}
-      var my=toY(cb+v/2),lh=(v/(mx-minY))*ch;
-      // For bottom IT layer, label sits in the visible portion only
-      if(li===0&&cb===0){my=toY((minY+cb+v)/2);lh=((cb+v-minY)/(mx-minY))*ch}
-      cb+=v;
-      if(lh>30){
-        if(layers[li].hatch){
-          // IceBrick: teal dashed pill showing "avoided"
-          var txt='−'+v.toFixed(1)+' MW avoided';
-          pX.font='bold 24px '+MONO;var tw=pX.measureText(txt).width;
-          var lx=sx+14;if(sx>W-pR-tw-50)lx=sx-tw-36;
-          rr(pX,lx-6,my-18,tw+18,36,7);pX.fillStyle='rgba(10,15,28,0.92)';pX.fill();
-          pX.strokeStyle='rgba(255,255,255,0.85)';pX.lineWidth=2;pX.setLineDash([5,4]);pX.stroke();pX.setLineDash([]);
-          pX.fillStyle='#FFFFFF';pX.textAlign='left';pX.textBaseline='middle';pX.fillText(txt,lx,my);
-        }else{
-          var txt=v.toFixed(1)+' MW';
-          pX.font='bold 26px '+MONO;var tw=pX.measureText(txt).width;
-          var lx=sx+14;if(sx>W-pR-tw-40)lx=sx-tw-28;
-          rr(pX,lx-6,my-18,tw+18,36,7);pX.fillStyle='rgba(0,0,0,0.78)';pX.fill();
-          pX.fillStyle='#fff';pX.textAlign='left';pX.textBaseline='middle';pX.fillText(txt,lx,my);
-        }
-      }
-    }
-    var topY=toY(cb);
-    pX.fillStyle='#fff';pX.beginPath();pX.arc(sx,topY,8,0,Math.PI*2);pX.fill();
-    pX.strokeStyle='rgba(10,15,28,0.7)';pX.lineWidth=2;pX.stroke();
-    pX.font='bold 28px '+MONO;var tt=cb.toFixed(1)+' MW';var ttw=pX.measureText(tt).width;
-    var tx=sx-ttw/2-6,ty=topY-36;if(ty<pT)ty=topY+14;
-    rr(pX,tx,ty-14,ttw+18,36,7);pX.fillStyle=cb>GL-0.5?'rgba(239,68,68,0.9)':'rgba(0,0,0,0.78)';pX.fill();
-    pX.fillStyle=cb>GL-0.5?'#FCA5A5':'#fff';pX.textAlign='left';pX.textBaseline='middle';pX.fillText(tt,tx+9,ty+4);
-  }
-
-  // Temperature line (yellow, no fill) — uses right Y-axis (°F)
-  pX.save();
-  pX.beginPath();pX.rect(pL,pT,cw,ch);pX.clip();
-  pX.strokeStyle='rgba(251,191,36,0.95)';pX.lineWidth=6;pX.lineJoin='round';pX.lineCap='round';
-  pX.shadowColor='rgba(251,191,36,0.55)';pX.shadowBlur=12;
-  pX.beginPath();
-  for(var j=0;j<mi;j++){var dd2=sg(data,j);if(!dd2)continue;var tx2=toX(j),ty2=toTempY(dd2.temp);if(j===0)pX.moveTo(tx2,ty2);else pX.lineTo(tx2,ty2)}
-  pX.stroke();
-  pX.shadowBlur=0;
-  // Temp marker at sweep
-  if(dd){var tcx=toX(di),tcy=toTempY(dd.temp);
-    pX.fillStyle='#FBBF24';pX.beginPath();pX.arc(tcx,tcy,10,0,Math.PI*2);pX.fill();
-    pX.strokeStyle='rgba(10,15,28,0.9)';pX.lineWidth=3;pX.stroke();
-    var tlbl=Math.round(dd.temp*1.8+32)+'°F';
-    pX.font='bold 26px '+MONO;var tlw=pX.measureText(tlbl).width;
-    var tlx=tcx+16;if(tcx>pL+cw-tlw-40)tlx=tcx-tlw-30;
-    rr(pX,tlx-6,tcy-18,tlw+16,36,7);pX.fillStyle='rgba(10,15,28,0.92)';pX.fill();
-    pX.strokeStyle='rgba(251,191,36,0.85)';pX.lineWidth=2;pX.stroke();
-    pX.fillStyle='#FBBF24';pX.textAlign='left';pX.textBaseline='middle';pX.fillText(tlbl,tlx,tcy);
-  }
-  pX.restore();
-
-  // Legend
-  var lg=document.getElementById('chartLegend'),lh='';
-  for(var li=0;li<layers.length;li++){
-    if(layers[li].hatch){
-      lh+='<span><span class="dot-stripe"></span>'+layers[li].n+'</span>';
-      if(mode==='solution')lh+='<span><span class="dot" style="background:rgba(45,255,220,0.55);border:2px solid rgba(45,255,220,0.9)"></span>Efficiency Bonus</span>';
-    }else{
-      lh+='<span><span class="dot" style="background:'+layers[li].c+'"></span>'+layers[li].n+'</span>';
-    }
-  }
-  lg.innerHTML=lh;
-}
-
-// Update left panel + stats
-function updateUI(){
-  var data=mode==='problem'?dP:dS;
-  var idx=clamp(Math.floor(progress*N),0,N-1),d=sg(data,idx);if(!d)return;
-
-  // Stats
-  var hh=Math.floor(d.h),mm=Math.floor((d.h%1)*60);
-  document.getElementById('stTime').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
-  var tF=Math.round(d.temp*1.8+32);
-  document.getElementById('stTemp').textContent=tF+'°F';
-  var tv=document.getElementById('stTemp');
-  // Color thresholds: <72°F blue, <86°F gold, <100°F orange, >=100°F red
-  var tColor=tF<72?'#60A5FA':tF<86?'#FBBF24':tF<100?'#F97316':'#EF4444';
-  tv.style.color=tColor;
-
-  var pv=mode==='solution'?(d.pueEff||d.pue):d.pue;
-  document.getElementById('stPUE').textContent=pv.toFixed(2);
-  // PUE color tracks temperature (same color) to visually link them
-  document.getElementById('stPUE').style.color=tColor;
-  document.getElementById('stPUES').textContent=tF<72?'cool — efficient':tF<86?'mild — climbing':tF<100?'hot — degrading':'peak heat';
-
-  // Left insight panel
-  var ins=document.getElementById('insight');
-  var inT=document.getElementById('inTime'),inH=document.getElementById('inHead'),inB=document.getElementById('inBody');
-  inT.textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
-  ins.className='insight';
-
-  if(mode==='problem'){
-    var curtail=C_NO-d.comp;
-    inT.style.color=d.h<6||d.h>=21?'#3B82F6':d.h<10?'#FBBF24':d.h<17?'#EF4444':'#06B6D4';
-    if(d.h<5){
-      inH.textContent='Midnight — Steady State';
-      inB.innerHTML='Compute at <span class="mm">'+d.comp.toFixed(1)+' MW</span>. Cooling only needs <span class="mm">'+d.cool.toFixed(1)+' MW</span>. PUE is good at <strong>'+d.pue.toFixed(2)+'</strong>.<div class="metric-row"><div class="metric" style="border-color:#FBBF24"><div class="m-label">Wasted Grid</div><div class="m-val" style="color:#FBBF24">'+Math.max(0,GL-d.total).toFixed(1)+' MW</div></div><div class="metric" style="border-color:#94A3B8"><div class="m-label">Compute</div><div class="m-val" style="color:#94A3B8">'+d.comp.toFixed(1)+' MW</div></div></div>Power you pay for but cannot sell as compute — because this scenario reserves it for the design day peak.';
-    }else if(d.h<8){
-      inH.textContent='Sunrise — Temperature Rising';
-      inB.innerHTML='<span class="mm">'+Math.round(d.temp*1.8+32)+'°F</span> outside. Chiller plant efficiency declining — kW/RT climbing to <span class="mm r">'+d.kwrt.toFixed(2)+'</span>.<div class="metric-row"><div class="metric" style="border-color:#F97316"><div class="m-label">kW/RT</div><div class="m-val" style="color:#F97316">'+d.kwrt.toFixed(2)+'</div></div><div class="metric" style="border-color:#E53935"><div class="m-label">Cooling</div><div class="m-val" style="color:#FCA5A5">'+d.cool.toFixed(1)+' MW</div></div></div>Each additional degree forces the chiller plant to work harder. The cooling layer on the chart is growing.';
-    }else if(d.h<13){
-      ins.className='insight glow-r';inH.textContent='Heat Building — Approaching Limit';
-      inB.innerHTML='PUE at <span class="r mm">'+d.pue.toFixed(2)+'</span>. Cooling consuming <span class="mm">'+d.cool.toFixed(1)+' MW</span>.'+(curtail>0.05?' <span class="r">Compute already being curtailed!</span>':'')+' <div class="metric-row"><div class="metric" style="border-color:#EF4444"><div class="m-label">kW/RT</div><div class="m-val" style="color:#EF4444">'+d.kwrt.toFixed(2)+'</div></div><div class="metric" style="border-color:#EF4444"><div class="m-label">Headroom</div><div class="m-val" style="color:#EF4444">'+Math.max(0,GL-d.total).toFixed(1)+' MW</div></div></div>At this kW/RT, every MW of compute needs <span class="mm">'+(d.pue-1).toFixed(2)+' MW</span> of overhead. The grid ceiling is approaching fast.';
-    }else if(d.h<17){
-      ins.className='insight glow-r';inH.innerHTML='<span style="color:#EF4444">PEAK — Grid Limit Hit</span>';
-      inB.innerHTML='<span class="mm">'+Math.round(d.temp*1.8+32)+'°F</span>. Chiller plant at worst efficiency.<div class="metric-row"><div class="metric" style="border-color:#EF4444"><div class="m-label">kW/RT</div><div class="m-val" style="color:#EF4444">'+d.kwrt.toFixed(2)+'</div></div><div class="metric" style="border-color:#E53935"><div class="m-label">Cooling</div><div class="m-val" style="color:#FCA5A5">'+d.cool.toFixed(1)+' MW</div></div><div class="metric" style="border-color:#94A3B8"><div class="m-label">Compute</div><div class="m-val" style="color:#94A3B8">'+d.comp.toFixed(1)+' MW</div></div><div class="metric" style="border-color:#FBBF24"><div class="m-label">Headroom</div><div class="m-val" style="color:#EF4444">'+Math.max(0,GL-d.total).toFixed(1)+' MW</div></div></div>Total power touches the <strong class="r">'+GL.toFixed(1)+' MW operational limit</strong>. This single afternoon dictates your max annual contract — you can <strong>never sell more than '+C_NO.toFixed(1)+' MW</strong> because this day exists.';
-    }else if(d.h<21){
-      inH.textContent='Evening — Cooling Down';
-      inB.innerHTML='Temperature dropping to <span class="mm">'+Math.round(d.temp*1.8+32)+'°F</span>. PUE easing to <span class="mm">'+d.pue.toFixed(2)+'</span>. But the damage is done — the design day capped your annual revenue at '+C_NO.toFixed(1)+' MW of compute.';
-    }else{
-      inH.textContent='Night — The Paradox';
-      inB.innerHTML='<span class="mm g">'+Math.max(0,GL-d.total).toFixed(1)+' MW</span> of grid sits idle. Abundant capacity at night, none at peak. <strong>Your entire business is constrained by one hot afternoon.</strong>';
-    }
-  }else{
-    inT.style.color=d.charging?'#00B1D6':d.discharging?'#14B8A6':'#FBBF24';
-    if(d.h<5||d.h>=22){
-      inH.innerHTML='<span style="color:#00B1D6">Charging Overnight</span>';
-      inB.innerHTML='IceBrick draws <span class="mm p">'+d.charge.toFixed(1)+' MW</span> from spare grid capacity to store thermal energy — staying just under the operational limit.<div class="metric-row"><div class="metric" style="border-color:#00B1D6"><div class="m-label">State of Charge</div><div class="m-val" style="color:#00B1D6">'+Math.round(d.soc*100)+'%</div></div><div class="metric" style="border-color:#14B8A6"><div class="m-label">IT Total</div><div class="m-val" style="color:#14B8A6">'+(d.compTotal||d.comp).toFixed(1)+' MW</div></div></div>All <span class="t mm">'+C_IB.toFixed(1)+' MW</span> of IT runs uninterrupted — <strong>'+IT_UNLOCK.toFixed(1)+' MW unlocked</strong> compared to without IceBrick. Charging consumes only the spare grid capacity that remains under the '+GL.toFixed(1)+' MW limit.';
-    }else if(d.h<10){
-      inH.textContent='Fully Charged — Ready';
-      inB.innerHTML='State of Charge: <strong>'+Math.round(d.soc*100)+'%</strong>. Tank is loaded, waiting for discharge at 10:00. Running <span class="t mm">'+C_IB.toFixed(1)+' MW</span> — already generating extra revenue vs. the '+C_NO.toFixed(1)+' MW old limit.';
-    }else if(d.h<13){
-      ins.className='insight glow-t';inH.innerHTML='<span style="color:#14B8A6">Discharging — Double Win Active</span>';
-      inB.innerHTML='IceBrick covers <span class="t mm">'+(d.ibCool||0).toFixed(1)+' MW</span> of cooling thermally. No electricity needed for that portion.<div class="metric-row"><div class="metric" style="border-color:#EF4444"><div class="m-label">Base kW/RT</div><div class="m-val" style="color:#EF4444">'+d.kwrt.toFixed(2)+'</div></div><div class="metric" style="border-color:#14B8A6"><div class="m-label">Improved kW/RT</div><div class="m-val" style="color:#14B8A6">'+(d.kwrtImp||d.kwrt).toFixed(2)+'</div></div><div class="metric" style="border-color:#14B8A6"><div class="m-label">IceBrick Cooling</div><div class="m-val" style="color:#14B8A6">'+(d.ibCool||0).toFixed(1)+' MW</div></div><div class="metric" style="border-color:#E53935"><div class="m-label">Chiller Plant Only</div><div class="m-val" style="color:#FCA5A5">'+d.cool.toFixed(1)+' MW</div></div></div><strong>Win 1:</strong> Direct cooling offset. <strong>Win 2:</strong> Remaining chiller plant runs at lower load → better efficiency. State of Charge: '+Math.round(d.soc*100)+'%.';
-    }else if(d.h<17){
-      ins.className='insight glow-t';inH.innerHTML='<span style="color:#14B8A6">PEAK — IceBrick Delivers</span>';
-      inB.innerHTML='Same <span class="mm">'+Math.round(d.temp*1.8+32)+'°F</span>. Without IceBrick: capped at '+C_NO.toFixed(1)+' MW. With IceBrick:<div class="metric-row"><div class="metric" style="border-color:#14B8A6"><div class="m-label">IT Total</div><div class="m-val" style="color:#14B8A6">'+(d.compTotal||d.comp).toFixed(1)+' MW ✓</div></div><div class="metric" style="border-color:#14B8A6"><div class="m-label">IceBrick Cooling</div><div class="m-val" style="color:#14B8A6">'+(d.ibCool||0).toFixed(1)+' MW free</div></div><div class="metric" style="border-color:#14B8A6"><div class="m-label">Eff. PUE</div><div class="m-val" style="color:#14B8A6">'+(d.pueEff||d.pue).toFixed(2)+'</div></div><div class="metric" style="border-color:#00B1D6"><div class="m-label">State of Charge</div><div class="m-val" style="color:#00B1D6">'+Math.round(d.soc*100)+'%</div></div></div>Contract <strong class="t">'+C_IB.toFixed(1)+' MW year-round</strong> — that is <strong class="g">+'+Math.round(IT_UNLOCK_PCT*100*10)/10+'% IT capacity</strong> from the same '+GL.toFixed(1)+' MW operational envelope.';
-    }else{
-      inH.textContent='Mission Accomplished';
-      inB.innerHTML='Full <span class="t mm">'+C_IB.toFixed(1)+' MW</span> ran all day. Zero curtailment, zero SLA risk. State of Charge: <span class="mm">'+Math.round(d.soc*100)+'%</span>. Tonight IceBrick recharges for tomorrow.';
-    }
-  }
-
-  // Callouts on chart (concise, right side)
-  hideCallouts();
-  if(paused){
-    if(mode==='problem'){
-      if(d.h>=5.5&&d.h<=7){
-        var c1=document.getElementById('cc1');c1.classList.add('show');c1.style.top='18%';
-        document.getElementById('cc1h').innerHTML='☀ Heat Climbing';
-        document.getElementById('cc1msg').textContent='Outside air heats up — the chiller plant must spend more electricity per unit of cooling.';
-        document.getElementById('cc1i').innerHTML=svgHeatRising();
-      }
-      if(d.h>=14&&d.h<=16){
-        var c2=document.getElementById('cc2');c2.classList.add('show');c2.style.top='10%';
-        c2.style.borderColor='#E53935';
-        document.getElementById('cc2h').innerHTML='🔥 Peak — At the Limit';
-        document.getElementById('cc2h').style.color='#E53935';
-        document.getElementById('cc2msg').textContent='Cooling pushes the stack to the '+GL.toFixed(1)+' MW operational limit. No headroom left for more IT.';
-        document.getElementById('cc2i').innerHTML=svgPeakAtLimit();
-      }
-    }else{
-      if(d.h>=10.5&&d.h<=12){
-        var c3=document.getElementById('cc3');c3.classList.add('show');c3.style.top='14%';
-        document.getElementById('cc3h').innerHTML='❄ IceBrick Discharging';
-        document.getElementById('cc3msg').textContent='Stored thermal cooling offsets most of the chiller plant load — chiller plant runs lighter.';
-        document.getElementById('cc3i').innerHTML=svgIceBrickOffset();
-      }
-      if(d.h>=14&&d.h<=16){
-        var c2s=document.getElementById('cc2');c2s.classList.add('show');c2s.style.top='8%';
-        c2s.style.borderColor='#14B8A6';
-        // Compute the two savings
-        var directMW=d.ibCool||0;
-        var effSavingsMW=Math.max(0,((d.fullCool||0)-directMW)*(1-(d.kwrtImp||d.kwrt)/d.kwrt));
-        var totalAvoidedMW=directMW+effSavingsMW;
-        document.getElementById('cc2h').innerHTML='🏆 Peak — IceBrick Delivers';
-        document.getElementById('cc2h').style.color='#14B8A6';
-        document.getElementById('cc2msg').innerHTML='IceBrick removes <strong>'+totalAvoidedMW.toFixed(1)+' MW</strong> of cooling load — direct discharge <em>plus</em> a chiller-plant-efficiency boost. <strong style="color:#FBBF24">Batteries cannot do this</strong>: they shift load, but never reduce cooling demand.';
-        document.getElementById('cc2i').innerHTML=svgPeakWithIceBrick(directMW,effSavingsMW);
-      }
-    }
-  }
-}
-
-// Inline SVG infographics for popups — small, clean, palette-matched
-function svgHeatRising(){
-  return '<svg viewBox="0 0 240 80" xmlns="http://www.w3.org/2000/svg">'+
-    '<rect width="240" height="80" rx="6" fill="rgba(0,0,0,0.25)"/>'+
-    // cooling area growing
-    '<path d="M 12 70 Q 70 70, 120 58 T 228 32 L 228 74 L 12 74 Z" fill="#E53935" opacity="0.45"/>'+
-    // temp line rising on top
-    '<path d="M 12 60 Q 70 60, 120 42 T 228 14" stroke="#FBBF24" stroke-width="3" fill="none" stroke-linecap="round"/>'+
-    '<text x="14" y="16" font-family="Outfit,sans-serif" font-size="11" fill="#FBBF24" font-weight="700">Outside Temp ↑</text>'+
-    '<text x="14" y="32" font-family="Outfit,sans-serif" font-size="11" fill="#FCA5A5" font-weight="700">Cooling demand ↑</text>'+
-    '</svg>';
-}
-function svgPeakAtLimit(){
-  // Stacked bar reaching the limit dashed line
-  return '<svg viewBox="0 0 240 110" xmlns="http://www.w3.org/2000/svg">'+
-    '<rect width="240" height="110" rx="6" fill="rgba(0,0,0,0.25)"/>'+
-    // limit line
-    '<line x1="20" y1="16" x2="220" y2="16" stroke="#EF4444" stroke-width="2" stroke-dasharray="6,4"/>'+
-    '<text x="218" y="13" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="10" fill="#EF4444" font-weight="700">'+GL.toFixed(0)+' MW LIMIT</text>'+
-    // stacked bar from y=16 (top, touching limit) downward
-    '<g transform="translate(95,16)">'+
-      '<rect width="60" height="32" fill="#E53935"/>'+        // cooling
-      '<rect y="32" width="60" height="6" fill="#F57C00"/>'+   // anc
-      '<rect y="38" width="60" height="50" fill="#2F3E4E"/>'+  // IT
-    '</g>'+
-    // labels
-    '<text x="89" y="35" text-anchor="end" font-family="Outfit,sans-serif" font-size="11" fill="#FCA5A5" font-weight="700">Cooling</text>'+
-    '<text x="89" y="52" text-anchor="end" font-family="Outfit,sans-serif" font-size="10" fill="#FFB74D" font-weight="700">Anc</text>'+
-    '<text x="89" y="72" text-anchor="end" font-family="Outfit,sans-serif" font-size="11" fill="#94A3B8" font-weight="700">IT Load</text>'+
-    '</svg>';
-}
-function svgIceBrickOffset(){
-  // Bar with IceBrick (white hatched) covering most cooling, small chiller portion
-  return '<svg viewBox="0 0 240 110" xmlns="http://www.w3.org/2000/svg">'+
-    '<defs><pattern id="hatch1" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">'+
-      '<rect width="6" height="6" fill="rgba(255,255,255,0.10)"/>'+
-      '<line x1="0" y1="0" x2="0" y2="6" stroke="#FFFFFF" stroke-width="1.5"/>'+
-    '</pattern></defs>'+
-    '<rect width="240" height="110" rx="6" fill="rgba(0,0,0,0.25)"/>'+
-    '<line x1="20" y1="16" x2="220" y2="16" stroke="#EF4444" stroke-width="2" stroke-dasharray="6,4"/>'+
-    '<text x="218" y="13" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="10" fill="#EF4444" font-weight="700">'+GL.toFixed(0)+' MW LIMIT</text>'+
-    '<g transform="translate(95,18)">'+
-      '<rect width="60" height="22" fill="url(#hatch1)" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="4,3"/>'+  // IceBrick avoided (white)
-      '<rect y="22" width="60" height="10" fill="#E53935"/>'+   // chiller (smaller)
-      '<rect y="32" width="60" height="6" fill="#F57C00"/>'+    // anc
-      '<rect y="38" width="60" height="46" fill="#2F3E4E"/>'+   // IT base
-      '<rect y="38" width="60" height="4" fill="#C9C9C9"/>'+    // unlock thin slice
-    '</g>'+
-    '<text x="89" y="34" text-anchor="end" font-family="Outfit,sans-serif" font-size="11" fill="#FFFFFF" font-weight="700">IceBrick</text>'+
-    '<text x="89" y="46" text-anchor="end" font-family="Outfit,sans-serif" font-size="10" fill="#E53935" font-weight="700">Chiller plant</text>'+
-    '<text x="89" y="70" text-anchor="end" font-family="Outfit,sans-serif" font-size="11" fill="#94A3B8" font-weight="700">IT + Added</text>'+
-    '</svg>';
-}
-function svgPeakWithIceBrick(directMW,effSavingsMW){
-  directMW=directMW||0;effSavingsMW=effSavingsMW||0;
-  var total=directMW+effSavingsMW;if(total<0.1)total=0.1;
-  var barW=200,barX=20;
-  var w1=Math.round(barW*directMW/total);
-  var w2=barW-w1;
-  // Enforce minimum widths so both segments stay readable
-  if(w2<36){w2=36;w1=barW-w2}
-  if(w1<36){w1=36;w2=barW-w1}
-  var seg1Mid=barX+w1/2,seg2Mid=barX+w1+w2/2;
-  return '<svg viewBox="0 0 240 200" xmlns="http://www.w3.org/2000/svg">'+
-    '<defs>'+
-      '<pattern id="hatch3" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">'+
-        '<rect width="6" height="6" fill="rgba(255,255,255,0.10)"/>'+
-        '<line x1="0" y1="0" x2="0" y2="6" stroke="#FFFFFF" stroke-width="1.5"/>'+
-      '</pattern>'+
-    '</defs>'+
-    '<rect width="240" height="200" rx="6" fill="rgba(0,0,0,0.28)"/>'+
-    // Title
-    '<text x="20" y="22" font-family="Outfit,sans-serif" font-size="11" fill="#94A3B8" font-weight="600" letter-spacing="0.5">COOLING POWER AVOIDED</text>'+
-    '<text x="20" y="52" font-family="JetBrains Mono,monospace" font-size="28" fill="#14B8A6" font-weight="800">'+total.toFixed(1)+' MW</text>'+
-    // Composition bar
-    '<g transform="translate('+barX+',72)">'+
-      '<rect x="0" y="0" width="'+w1+'" height="34" fill="url(#hatch3)" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="4,3"/>'+
-      '<rect x="'+w1+'" y="0" width="'+w2+'" height="34" fill="#F57C00"/>'+
-    '</g>'+
-    // Segment values
-    '<text x="'+seg1Mid+'" y="123" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="16" fill="#FFFFFF" font-weight="800">'+directMW.toFixed(1)+' MW</text>'+
-    '<text x="'+seg1Mid+'" y="139" text-anchor="middle" font-family="Outfit,sans-serif" font-size="10" fill="#FFFFFF" opacity="0.85" font-weight="600">❄ Direct discharge</text>'+
-    '<text x="'+seg2Mid+'" y="123" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="16" fill="#FFB74D" font-weight="800">'+effSavingsMW.toFixed(1)+' MW</text>'+
-    '<text x="'+seg2Mid+'" y="139" text-anchor="middle" font-family="Outfit,sans-serif" font-size="10" fill="#FFB74D" font-weight="600">⚡ Chiller plant efficiency</text>'+
-    // Divider
-    '<line x1="20" y1="158" x2="220" y2="158" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>'+
-    // Footnote — the differentiator
-    '<text x="120" y="178" text-anchor="middle" font-family="Outfit,sans-serif" font-size="11" fill="#FBBF24" font-weight="700">vs. batteries:</text>'+
-    '<text x="120" y="193" text-anchor="middle" font-family="Outfit,sans-serif" font-size="10" fill="#94A3B8" font-style="italic">batteries shift load — IceBrick removes it</text>'+
-    '</svg>';
-}
-
-function hideCallouts(){
-  document.getElementById('cc1').classList.remove('show');
-  document.getElementById('cc2').classList.remove('show');
-  document.getElementById('cc3').classList.remove('show');
-  // Reset cc2 colors (problem mode default)
-  document.getElementById('cc2').style.borderColor='#E53935';
-  document.getElementById('cc2h').style.color='#E53935';
-}
-
-function checkPause(){
-  var pts=pausePts[mode];if(nextPause>=pts.length)return false;
-  if(progress>=pts[nextPause]){nextPause++;paused=true;playing=false;cancelAnimationFrame(af);
-    updateBigBtn();draw();updateUI();document.getElementById('tlfill').style.width=(progress*100)+'%';return true}
-  return false;
-}
-function recalcPause(){var pts=pausePts[mode];nextPause=0;for(var i=0;i<pts.length;i++)if(progress>=pts[i]+0.005)nextPause=i+1}
-
-function updateBigBtn(){
-  var btn=document.getElementById('bigBtn');
-  var po=document.getElementById('pauseOverlay');
-  if(paused){
-    btn.textContent='▶ Continue';btn.className='big-btn btn-play';
-    po.classList.add('visible');
-  }else{
-    po.classList.remove('visible');
-    if(!playing&&progress>=0.99){
-      if(mode==='problem'){btn.innerHTML='Next: With IceBrick →';btn.className='big-btn btn-next'}
-      else{btn.innerHTML='↺ Restart';btn.className='big-btn btn-restart'}
-    }else if(playing){btn.textContent='⏸ Pause';btn.className='big-btn btn-play'}
-    else{btn.textContent='▶ Play';btn.className='big-btn btn-play'}
-  }
-}
-
-function togglePlay(){
-  if(paused){paused=false;progress+=0.005;playing=true;lt=performance.now();af=requestAnimationFrame(tick);updateBigBtn();return}
-  playing=!playing;
-  if(playing){if(progress>=0.99){progress=0;nextPause=0}lt=performance.now();af=requestAnimationFrame(tick)}
-  else cancelAnimationFrame(af);
-  updateBigBtn();
-}
-
-function tick(now){
-  if(!playing)return;var dt=(now-lt)/1000;lt=now;
-  progress+=dt*speed*0.0156;
-  if(progress>=1){progress=1;playing=false;
-    if(mode==='problem'){document.getElementById('transitionOverlay').classList.add('visible')}
-    updateBigBtn();draw();updateUI();document.getElementById('tlfill').style.width='100%';return}
-  if(checkPause())return;
-  draw();updateUI();document.getElementById('tlfill').style.width=(progress*100)+'%';
-  af=requestAnimationFrame(tick);
-}
-
-function setSpeed(s){speed=s;document.querySelectorAll('.sp button').forEach(function(b){b.classList.remove('on')});document.getElementById('s'+s).classList.add('on')}
-
-function setMode(m){
-  mode=m;progress=0;paused=false;nextPause=0;started=true;
-  document.getElementById('overlay').classList.add('hidden');
-  document.getElementById('transitionOverlay').classList.remove('visible');
-  document.getElementById('tlfill').className=m==='problem'?'tl-fill':'tl-fill sol';
-  document.getElementById('chartSub').textContent=m==='problem'?'— without IceBrick':'— with IceBrick ('+C_IB.toFixed(1)+' MW)';
-  // Show capacity indicator only in solution mode
-  var ibInd=document.getElementById('ibIndicator');
-  if(m==='solution'){
-    ibInd.classList.add('show');
-    document.getElementById('ibUnlockVal').innerHTML='+'+IT_UNLOCK.toFixed(1)+' MW<span class="ib-pct" id="ibUnlockPct">('+Math.round(IT_UNLOCK_PCT*1000)/10+'%)</span>';
-  }else{ibInd.classList.remove('show')}
-  var b=document.getElementById('badge'),t=document.getElementById('topTitle');
-  if(m==='problem'){b.className='step-badge sb1';b.textContent='DESIGN DAY · STEP 1 OF 2';t.innerHTML='Design Day Without IceBrick — <span style="color:var(--grayL)">The Constraint</span>';
-    document.getElementById('pcStep').textContent='Step 1 of 2';document.getElementById('pcTitle').textContent='The Design Day Problem';
-    document.getElementById('pcDesc').textContent='Your data center has a '+GL.toFixed(1)+' MW operational limit, but on the hottest day, cooling demand pushes total power right up to the ceiling. You can only sell '+C_NO.toFixed(1)+' MW of compute.';
-  }else{b.className='step-badge sb2';b.textContent='DESIGN DAY · STEP 2 OF 2';t.innerHTML='Design Day With IceBrick — <span style="color:var(--teal)">Problem Solved</span>';
-    document.getElementById('pcStep').textContent='Step 2 of 2';document.getElementById('pcTitle').textContent='IceBrick Tames the Peak';
-    document.getElementById('pcDesc').textContent='IceBrick charges overnight using spare grid capacity, then discharges stored cooling at peak — unlocking an additional '+IT_UNLOCK.toFixed(1)+' MW of IT capacity.';
-  }
-  draw();updateUI();document.getElementById('tlfill').style.width='0%';updateBigBtn();
-}
-
-// Big button logic
-document.getElementById('bigBtn').addEventListener('click',function(){
-  if(!started){document.getElementById('overlay').classList.add('hidden');started=true;togglePlay();return}
-  if(paused){togglePlay();return}
-  if(!playing&&progress>=0.99){
-    if(mode==='problem'){setMode('solution');setTimeout(function(){togglePlay()},300);return}
-    else{setMode('problem');return}
-  }
-  togglePlay();
-});
-
-// Overlay
-document.getElementById('ovBtn').addEventListener('click',function(e){e.stopPropagation();document.getElementById('overlay').classList.add('hidden');started=true;togglePlay()});
-document.getElementById('overlay').addEventListener('click',function(){document.getElementById('overlay').classList.add('hidden');started=true;togglePlay()});
-
-
-document.getElementById('pauseOverlay').addEventListener('click',function(){if(paused)togglePlay();});
-document.getElementById('trBtn').addEventListener('click',function(){
-  document.getElementById('transitionOverlay').classList.remove('visible');
-  setMode('solution');setTimeout(function(){togglePlay()},300);
-});
-
-// Timeline scrub
-var tlbg=document.getElementById('tlbg'),drag=false;
-tlbg.addEventListener('click',function(e){var r=tlbg.getBoundingClientRect();progress=clamp((e.clientX-r.left)/r.width,0,1);paused=false;recalcPause();draw();updateUI();document.getElementById('tlfill').style.width=(progress*100)+'%';updateBigBtn()});
-tlbg.addEventListener('mousedown',function(){drag=true});
-document.addEventListener('mousemove',function(e){if(!drag)return;var r=tlbg.getBoundingClientRect();progress=clamp((e.clientX-r.left)/r.width,0,1);paused=false;recalcPause();draw();updateUI();document.getElementById('tlfill').style.width=(progress*100)+'%'});
-document.addEventListener('mouseup',function(){drag=false;updateBigBtn()});
-tlbg.addEventListener('touchstart',function(e){drag=true;e.preventDefault()},{passive:false});
-document.addEventListener('touchmove',function(e){if(!drag)return;var t=e.touches[0];var r=tlbg.getBoundingClientRect();progress=clamp((t.clientX-r.left)/r.width,0,1);paused=false;recalcPause();draw();updateUI();document.getElementById('tlfill').style.width=(progress*100)+'%'});
-document.addEventListener('touchend',function(){drag=false;updateBigBtn()});
-
-draw();updateUI();updateBigBtn();
-
-// ── Config page slider logic ──────────────────────────────────
-(function(){
-  var itSlider  = document.getElementById('cfgIt');
-  var pueSlider = document.getElementById('cfgPue');
-
-  function calcPeakCool(it, pue){
-    var anc = it * 0.075;
-    return Math.max(0.3, it*(pue-1) - anc);
-  }
-  function calcGL(it, pue){
-    return parseFloat((it + it*0.075 + calcPeakCool(it,pue)*1.05).toFixed(1));
-  }
-  function calcUnlock(it){ return parseFloat((it*0.105).toFixed(2)); }
-  function calcNightCool(it, pue){
-    // night PUE = peak - 0.20
-    var minPUE = Math.max(1.05, pue - 0.20);
-    var anc=it*0.075;
-    return Math.max(0.3, it*(minPUE-1)-anc);
-  }
-
-  function updateDerived(){
-    var it  = parseFloat(itSlider.value);
-    var pue = parseFloat(pueSlider.value);
-    document.getElementById('cfgItVal').innerHTML  = it.toFixed(0)+' <span>MW</span>';
-    document.getElementById('cfgPueVal').innerHTML = pue.toFixed(2)+' <span>at peak</span>';
-    var gl = calcGL(it,pue);
-    var unlock = calcUnlock(it);
-    var peakCool = calcPeakCool(it,pue);
-    var nightCool = calcNightCool(it, pue);
-    document.getElementById('cfgGL').textContent       = gl.toFixed(1)+' MW';
-    document.getElementById('cfgUnlock').textContent   = unlock.toFixed(1)+' MW (+'+Math.round(10.5)+'%)';
-    document.getElementById('cfgCoolPeak').textContent = peakCool.toFixed(1)+' MW';
-    document.getElementById('cfgCoolNight').textContent= calcNightCool(it,pue).toFixed(1)+' MW';
-  }
-
-  itSlider.addEventListener('input', updateDerived);
-  pueSlider.addEventListener('input', updateDerived);
-  updateDerived(); // initial render
-
-  document.getElementById('cfgRunBtn').addEventListener('click', function(){
-    var it  = parseFloat(itSlider.value);
-    var pue = parseFloat(pueSlider.value);
-    // Apply to simulation
-    deriveConstants(it, pue);
-    rebuild();
-    // Reset simulation state
-    mode='problem';progress=0;paused=false;nextPause=0;started=false;playing=false;
-    cancelAnimationFrame(af);
-    // Update static UI strings immediately
-    document.getElementById('chartSub').textContent='— without IceBrick';
-    document.getElementById('badge').className='step-badge sb1';
-    document.getElementById('badge').textContent='DESIGN DAY · STEP 1 OF 2';
-    document.getElementById('topTitle').innerHTML='Design Day Without IceBrick — <span style="color:var(--grayL)">The Constraint</span>';
-    document.getElementById('pcStep').textContent='Step 1 of 2';
-    document.getElementById('pcTitle').textContent='The Design Day Problem';
-    document.getElementById('pcDesc').textContent='Your data center has a '+GL.toFixed(1)+' MW operational limit, but on the hottest day, cooling demand pushes total power right up to the ceiling. You can only sell '+C_NO.toFixed(1)+' MW of compute.';
-    document.getElementById('tlfill').className='tl-fill';
-    document.getElementById('tlfill').style.width='0%';
-    document.getElementById('ibIndicator').classList.remove('show');
-    document.getElementById('overlay').classList.remove('hidden');
-    // Hide config page
-    var pg=document.getElementById('configPage');
-    pg.classList.add('hidden');
-    setTimeout(function(){pg.style.display='none'},500);
-    draw();updateUI();updateBigBtn();
-  });
-})();
-
-}); // end DOMContentLoaded
 </script>
 </body>
 </html>
