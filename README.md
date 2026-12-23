@@ -1,4 +1,4 @@
-# Reshaping Design Day Animator V3.40
+# Reshaping Design Day Animator V3.45
 
 Narrated introduction to IceBrick for one case study from the IceBrick 8760 simulator: a 100 MW hybrid data center in Silicon Valley (70% liquid cooled, 30% air cooled) on its design day, September 6, 2022.
 

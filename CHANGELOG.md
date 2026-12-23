@@ -1,5 +1,20 @@
 # Reshaping Design Day Animator: change log
 
+## V3.45
+- 2 seconds of quiet before slide 2's opening line, to ease the change between the recorded and generated takes; ceiling pulse shifted to match. S2-02 re-voiced with a [conversational, natural, matter-of-fact] direction instead of [calm], which made it sound hushed.
+
+## V3.44
+- S5-03 re-voiced: "Click See the result when you're ready." S6-01 re-voiced with an [American English accent] direction before "Nostromo".
+
+## V3.43
+- S4-05: "IceBrick takes your highest-risk hours of the year off the table." S5-00 opens "Now let's see how we're using this headroom." Both re-voiced; Unlocked IT flash retimed.
+
+## V3.42
+- S4-03 re-voiced with a [conversational, natural, relaxed] direction: "And here we are at 3 PM" no longer sounds dramatic.
+
+## V3.41
+- S2-02 re-voiced with "peak-PUE" written with a dash, so "peak PUE" is said as one phrase without a gap.
+
 ## V3.40
 - Risk management: S4-05 adds "It's risk management: you take your highest-risk hours of the year off the table"; S6-01 closes with "9.8 megawatts of extra IT load, and less risk". Both re-voiced with the cloned voice; +9.79 glow retimed.
 
