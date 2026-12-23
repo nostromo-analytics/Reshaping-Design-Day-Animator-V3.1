@@ -1,5 +1,26 @@
 # Reshaping Design Day Animator: change log
 
+## V3.52
+- The Next step button names the step it leads to: "Next step: with IceBrick", "Next step: more IT load".
+
+## V3.51
+- Review fixes: slide 2 card 1 drops the unexplained 34 MW safety margin line; the year chart callout and the result card say "design hour" to match the narration; the year chart's day labels no longer pile up during the zoom in and out.
+
+## V3.50
+- Slide 2: the three callout boxes no longer flash and fade out when the slide opens with narration on; they start hidden and appear on cue.
+
+## V3.49
+- With narration on, the main button always reads Next step (See the result in step 3) and jumps straight to the next step; pause and play stay on the narration bar.
+
+## V3.48
+- S3-03 rewritten and re-voiced: "At 3 PM, we reach the design hour. Ambient temperature reaches 116ºF. The chillers are struggling, drawing a record 22.4 megawatts..." Pain point beacon retimed.
+
+## V3.47
+- [calm] taken off S5-00, S5-03 and S6-01 (kept only on S4-05); the three re-voiced. Unlocked IT flash retimed.
+
+## V3.46
+- S4-03 re-voiced: [conversational, natural] for the opening, [informative] before "The ice is doing the chillers' work".
+
 ## V3.45
 - 2 seconds of quiet before slide 2's opening line, to ease the change between the recorded and generated takes; ceiling pulse shifted to match. S2-02 re-voiced with a [conversational, natural, matter-of-fact] direction instead of [calm], which made it sound hushed.
 
